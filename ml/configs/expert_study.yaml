@@ -1,0 +1,48 @@
+# The expert study (python -m cgm_ml.expert.study; docs/paper/oes2027_plan.md, section E; the
+# pre-registration's §6 and its change log of 2026-10-15 and 2026-10-22): after G4, on eval-core's
+# test-ID part. Raters see a photograph, the member line and two records A and B; which system wrote
+# which is only in the key. The workbooks show MLIT photographs and the key unblinds them: keep both
+# under data/derived (gitignored) and hand out the workbooks only through the lab's Drive.
+#   cd ml && PYTHONPATH=src:../alg uv run --offline python -m cgm_ml.expert.study \
+#       build --config configs/expert_study.yaml --raters R1 R2 R3 R4 \
+#       --out-dir ../data/derived/inspection_vlm/v1/expert/study
+#   cd ml && PYTHONPATH=src:../alg uv run --offline python -m cgm_ml.expert.study \
+#       pilot --config configs/expert_study.yaml --rater P1 \
+#       --out-dir ../data/derived/inspection_vlm/v1/expert/pilot
+# Records: E1 (zero-shot) and E7 (SFT) greedy, E14 the deployed record (the selection from 8 samples
+# at calib's k, as in H2 and H5), inspector the row's own record. The pilot (val, one rater) times
+# the rows before the study and never touches test.
+title: "専門家評価（eval-core、test-ID）"
+root: ../../data/derived/inspection_vlm/v1
+seed: 0
+pairs: [[E7, E14], [E1, E7], [E7, inspector]]  # the first of a pair is the one the second is set against
+n_tasks: 200
+overlap: 0.2     # of the tasks also go to a second rater (inter-rater agreement)
+duplicate: 0.05  # of a rater's rows come back later with A and B swapped (consistency)
+attention: 0.05  # of a rater's rows set the inspector's record against a corrupted copy
+# The pilot's rater took about 30 minutes for its 10 rows (with a comment on every row and a break):
+# 23 rows are about an hour, and four raters' 67 rows each are three workbooks.
+per_file: 23
+# A pair is not shown on an item where its two records read the same: the rater could only answer
+# 同程度 (on val, E14's deployed record and E7's greedy one are the same on 81% of the photographs).
+skip_identical: true
+# Attention checks: the first corruption that applies (alg...perturb.Corruption). Moving the damage
+# type to another family is plain from the photograph; a degree flip can land on the next grade.
+attention_corruptions: [type_other_family]
+study:
+  items: export/eval_core/rows.jsonl
+  subset: {split: test_id}  # eval-core's 3,000 test-ID photographs
+  systems:
+    E1: {greedy: eval/test-e1p2-id/outputs.jsonl}
+    E7: {greedy: eval/test-e7p2-id/outputs.jsonl}
+    E14: {greedy: eval/test-e14p2-id/outputs.jsonl, samples: eval/test-e8-e14p2-id-n8/outputs.jsonl,
+          k: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json}
+pilot:
+  n_rows: 10
+  items: export/val/rows.jsonl
+  subset: {}
+  systems:
+    E1: {greedy: eval/e1p2_stepfinal_val/outputs.jsonl}
+    E7: {greedy: eval/e7p2_stepfinal_val/outputs.jsonl}
+    E14: {greedy: eval/e14p2_step600_val/outputs.jsonl, samples: eval/e8_e14p2s600_val_n8/outputs.jsonl,
+          k: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json}

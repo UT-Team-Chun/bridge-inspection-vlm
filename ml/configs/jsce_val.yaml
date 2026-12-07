@@ -1,0 +1,30 @@
+# The JSCE paper's J1-J3 on val (python -m cgm_ml.eval.agreement; pre-registration change log,
+# 2026-10-20): the four base models before training and after SFT on the same records, the same
+# outputs as base_models_val.yaml. After G4 (11/27), jsce_test_id.yaml with the test-ID outputs.
+title: "和文誌の分析：誤りの重なりと所在（val）"
+root: ../../data/derived/inspection_vlm/v1
+items: export/val/rows.jsonl
+n_boot: 2000
+margin: 0.02
+min_support: 50
+baseline: E7
+groups:
+  学習前:
+    E1: eval/e1p2_stepfinal_val/outputs.jsonl
+    G4: eval/g4_zs_val_p2/outputs.jsonl
+    Q35: eval/q35_9b_zs_val_p2/outputs.jsonl
+    LJ: eval/ljvl_zs_val/outputs.jsonl
+  SFT の後:
+    E7: eval/e7p2_stepfinal_val/outputs.jsonl
+    G4-SFT: eval/g4sft_step1358_val/outputs.jsonl
+    Q35-SFT: eval/q35sft_step1358_val/outputs.jsonl
+    LJ-SFT: eval/ljvlsft_step1358_val/outputs.jsonl
+labels:
+  E1: Qwen3.8-27B
+  G4: Gemma 4 31B
+  Q35: Qwen3.5-9B
+  LJ: LLM-jp-4-VL-9B
+  E7: Qwen3.8-27B
+  G4-SFT: Gemma 4 31B
+  Q35-SFT: Qwen3.5-9B
+  LJ-SFT: LLM-jp-4-VL-9B

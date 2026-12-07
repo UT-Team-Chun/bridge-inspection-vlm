@@ -1,0 +1,298 @@
+{
+ "title": "H5 on val (the dry run of the test's procedure)",
+ "provenance": "2026-10-21 20:29 に `python -m cgm_ml.eval.h5`（設定 `h5_val.yaml`、B = 10,000）で作成。",
+ "photos": 4232,
+ "left_out": {
+  "no_reference": 635,
+  "unparsed_e14": 0,
+  "unparsed_e7": 0
+ },
+ "e14_k": 1,
+ "judges": {
+  "claude-opus-5-5": {
+   "primary": true,
+   "trusted": [
+    "type",
+    "degree",
+    "member",
+    "faithfulness",
+    "overall"
+   ],
+   "dimensions": {
+    "type": {
+     "n": 4232,
+     "E14": 203,
+     "E7": 233,
+     "undecided": 356,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.46559633027522934,
+      "low": 0.4087125688886605,
+      "high": 0.5196700580766958
+     },
+     "p_one_sided": 0.9049
+    },
+    "degree": {
+     "n": 4232,
+     "E14": 256,
+     "E7": 294,
+     "undecided": 242,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.46545454545454545,
+      "low": 0.40210526315789474,
+      "high": 0.5121661919173937
+     },
+     "p_one_sided": 0.9236
+    },
+    "member": {
+     "n": 4232,
+     "E14": 67,
+     "E7": 185,
+     "undecided": 540,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.26587301587301587,
+      "low": 0.16847592634095324,
+      "high": 0.36363636363636365
+     },
+     "p_one_sided": 1.0
+    },
+    "faithfulness": {
+     "n": 4232,
+     "E14": 226,
+     "E7": 285,
+     "undecided": 281,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.44227005870841485,
+      "low": 0.3841944552571256,
+      "high": 0.4855634347601856
+     },
+     "p_one_sided": 0.9944
+    },
+    "overall": {
+     "n": 4232,
+     "E14": 314,
+     "E7": 423,
+     "undecided": 55,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.4260515603799186,
+      "low": 0.3764876575630252,
+      "high": 0.4716981132075472
+     },
+     "p_one_sided": 0.9987
+    }
+   },
+   "spend": {
+    "requests_sent": 0,
+    "cache_hits": 10962,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usd_paid_this_run_estimate": 0.0
+   }
+  },
+  "gpt-6-astra": {
+   "primary": false,
+   "trusted": [
+    "type",
+    "degree",
+    "member",
+    "faithfulness",
+    "overall"
+   ],
+   "dimensions": {
+    "type": {
+     "n": 4232,
+     "E14": 206,
+     "E7": 226,
+     "undecided": 360,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.47685185185185186,
+      "low": 0.4166666666666667,
+      "high": 0.536749104482238
+     },
+     "p_one_sided": 0.806
+    },
+    "degree": {
+     "n": 4232,
+     "E14": 255,
+     "E7": 293,
+     "undecided": 244,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.4653284671532847,
+      "low": 0.4025043604651163,
+      "high": 0.5117196329679023
+     },
+     "p_one_sided": 0.9286
+    },
+    "member": {
+     "n": 4232,
+     "E14": 58,
+     "E7": 190,
+     "undecided": 544,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.23387096774193547,
+      "low": 0.14193548387096774,
+      "high": 0.32800312499999995
+     },
+     "p_one_sided": 1.0
+    },
+    "faithfulness": {
+     "n": 4232,
+     "E14": 212,
+     "E7": 302,
+     "undecided": 278,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.41245136186770426,
+      "low": 0.35989717223650386,
+      "high": 0.4593802740687658
+     },
+     "p_one_sided": 0.9995
+    },
+    "overall": {
+     "n": 4232,
+     "E14": 308,
+     "E7": 434,
+     "undecided": 50,
+     "identical": 3440,
+     "win_rate": {
+      "estimate": 0.41509433962264153,
+      "low": 0.3648420325697096,
+      "high": 0.4654814403504568
+     },
+     "p_one_sided": 0.9996
+    }
+   },
+   "spend": {
+    "requests_sent": 0,
+    "cache_hits": 1584,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usd_paid_this_run_estimate": 0.0
+   }
+  }
+ },
+ "test": {
+  "judge": "claude-opus-5-5",
+  "dimension": "overall",
+  "decided": true,
+  "check": {
+   "hypothesis": "H5",
+   "name": "judge_overall_win_rate",
+   "p": 0.9987,
+   "direction": "higher",
+   "estimate": -0.07394843962008141,
+   "decided": true
+  }
+ },
+ "greedy": {
+  "judge": "claude-opus-5-5",
+  "photos": 4232,
+  "primary": true,
+  "trusted": [
+   "type",
+   "degree",
+   "member",
+   "faithfulness",
+   "overall"
+  ],
+  "dimensions": {
+   "type": {
+    "n": 4232,
+    "E14": 163,
+    "E7": 106,
+    "undecided": 188,
+    "identical": 3775,
+    "win_rate": {
+     "estimate": 0.6059479553903345,
+     "low": 0.5221142747210465,
+     "high": 0.6753263751954851
+    },
+    "p_one_sided": 0.0087
+   },
+   "degree": {
+    "n": 4232,
+    "E14": 167,
+    "E7": 120,
+    "undecided": 170,
+    "identical": 3775,
+    "win_rate": {
+     "estimate": 0.5818815331010453,
+     "low": 0.47802197802197804,
+     "high": 0.6580651091081594
+    },
+    "p_one_sided": 0.0653
+   },
+   "member": {
+    "n": 4232,
+    "E14": 45,
+    "E7": 98,
+    "undecided": 314,
+    "identical": 3775,
+    "win_rate": {
+     "estimate": 0.3146853146853147,
+     "low": 0.18939281871974178,
+     "high": 0.4476226012793177
+    },
+    "p_one_sided": 0.9972
+   },
+   "faithfulness": {
+    "n": 4232,
+    "E14": 214,
+    "E7": 94,
+    "undecided": 149,
+    "identical": 3775,
+    "win_rate": {
+     "estimate": 0.6948051948051948,
+     "low": 0.6190434565434566,
+     "high": 0.7473693316335822
+    },
+    "p_one_sided": 0.0001
+   },
+   "overall": {
+    "n": 4232,
+    "E14": 232,
+    "E7": 185,
+    "undecided": 40,
+    "identical": 3775,
+    "win_rate": {
+     "estimate": 0.5563549160671463,
+     "low": 0.4808912846750896,
+     "high": 0.6097560975609756
+    },
+    "p_one_sided": 0.0677
+   }
+  }
+ },
+ "facts": {
+  "extractor": "claude-opus-5-5",
+  "n": 4232,
+  "unreadable": 0,
+  "unsupported_type": {
+   "E7": 0.1358695652173913,
+   "E14": 0.1219281663516068,
+   "difference": {
+    "estimate": -0.013941398865784493,
+    "low": -0.023914280131102625,
+    "high": -0.00044565541237259385
+   },
+   "p_two_sided": 0.0458
+  },
+  "off_label": {
+   "E7": 0.031190926275992438,
+   "E14": 0.03260869565217391,
+   "difference": {
+    "estimate": 0.0014177693761814741,
+    "low": -0.0033946972597275926,
+    "high": 0.006999962713256996
+   },
+   "p_two_sided": 0.6244
+  }
+ }
+}

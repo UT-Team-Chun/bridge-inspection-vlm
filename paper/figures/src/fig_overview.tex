@@ -1,0 +1,67 @@
+% Overview: one official record serves twice, as the SFT target and as the verifier of R(y)
+% for offline (RFT, DPO) and online (GRPO) post-training, paired with calibrated sample selection.
+% Drawn at the LNCS text width (122 mm) in Latin Modern; Okabe-Ito colours matching the curves figure.
+% No photograph is shown. Rewards come from ../../generated/overview_rewards.tex (Eq. 1).
+\documentclass[border=0.5pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{sft}{HTML}{0072B2}
+\definecolor{rl}{HTML}{D55E00}
+\definecolor{rft}{HTML}{009E73}
+\definecolor{mid}{HTML}{6E6E6E}
+\input{../../generated/overview_rewards}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm,
+  frame/.style={draw=black,line width=0.45pt},
+  hd/.style={font=\fontsize{7.2}{8.4}\selectfont\bfseries,anchor=north west,inner sep=0pt},
+  tx/.style={font=\fontsize{6.4}{7.5}\selectfont,anchor=north west,inner sep=0pt,align=left},
+  sm/.style={font=\fontsize{6.2}{7.2}\selectfont,inner sep=0pt},
+  flow/.style={-{Stealth[length=1.5mm,width=1.15mm]},line width=0.5pt}]
+
+  % ---------------------------------------------------------------- the record (left)
+  \draw[frame] (0,0) rectangle (29,35.5);
+  \node[hd] at (1.8,33.9) {Official record};
+  \node[tx,text=mid] at (1.8,30.4) {one per photograph};
+  \node[tx] at (1.8,26.0) {\textit{Input:} photograph\\member: main girder\\material: steel};
+  \draw[black!35,line width=0.3pt] (1.8,14.8) -- (27.2,14.8);
+  \node[tx] at (1.8,13.2) {\textit{Inspector's answer}\\type: corrosion\\grade: d (severe)\\finding (text)};
+
+  % ---------------------------------------------------------------- SFT (top middle)
+  \draw[frame,draw=sft] (35,27.0) rectangle (78,35.5);
+  \node[hd,text=sft] at (36.8,33.9) {1\enspace Target for SFT};
+  \node[tx] at (36.8,30.1) {imitate the inspector's JSON};
+
+  % ---------------------------------------------------------------- verifier (bottom middle)
+  \draw[frame,draw=rl] (35,0) rectangle (78,24.4);
+  \node[hd,text=rl] at (36.8,22.8) {2\enspace Verifier of reward $R(y)$};
+  \node[tx,text=mid] at (36.8,19.2) {program-checked against record};
+  \foreach \ans/\r/\note [count=\i] in {%
+      {corrosion, d}/\RwExact/{},
+      {corrosion, e}/\RwOver/{over-graded},
+      {coating, d}/\RwFamily/{same family},
+      {corrosion, c}/\RwUnder/{severe miss},
+      {no damage}/\RwNone/{severe miss},
+      {not valid JSON}/\RwInvalid/{}} {
+    \pgfmathsetmacro{\y}{16.3-2.35*\i}
+    \node[sm,anchor=west] at (36.8,\y) {\ans};
+    \node[sm,anchor=east] at (60.8,\y) {\r};
+    \node[sm,anchor=west,text=mid] at (62.5,\y) {\note};
+  }
+
+  % ---------------------------------------------------------------- post-training & selection (right)
+  \draw[frame] (84,13.2) rectangle (122,35.5);
+  \node[hd] at (85.8,33.9) {Post-training on $R(y)$};
+  \node[tx] at (85.8,30.0) {\textcolor{rft}{\textbf{Offline RFT}} / DPO:\\fine-tune on top-$R$ samples\\[1pt]\textcolor{rl}{\textbf{Online RL (GRPO)}}:\\reinforce samples above\\the group's mean reward};
+
+  \draw[frame] (84,0) rectangle (122,10.6);
+  \node[hd] at (85.8,9.0) {Risk-aware selection};
+  \node[tx] at (85.8,5.3) {call severe damage if $\ge k$ of\\8 samples do ($k$ calibrated)};
+
+  % ---------------------------------------------------------------- arrows
+  \draw[flow,sft] (29,31.2) -- (35,31.2);
+  \draw[flow,rl] (29,10.5) -- (35,10.5);
+  \draw[flow,sft] (78,31.2) -- (84,31.2);
+  \draw[flow,rl] (78,19.0) -- (84,19.0);
+  \draw[flow] (103,13.2) -- (103,10.6);
+\end{tikzpicture}
+\end{document}

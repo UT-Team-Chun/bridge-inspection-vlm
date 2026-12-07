@@ -1,0 +1,51 @@
+# H1-H8 decided on test (python -m cgm_ml.eval.hypotheses; pre-registration §5). The same as
+# hypotheses_val.yaml but for the paths: the sealed test outputs fetched after G4
+# (infra/miyabi/fetch_tests.sh, each checked against its seal), test-ID / OOD / temporal items, and
+# temporal's main number on its 2025 inspections (§2, the default year). k from calib (§4.1).
+#   cd ml && PYTHONPATH=src:../alg uv run python -m cgm_ml.eval.hypotheses \
+#       --config configs/hypotheses_test.yaml --out ../docs/research/measurements/oes2027_hypotheses/test
+title: "H1-H8 (test)"
+root: ../../data/derived/inspection_vlm/v1
+n_boot: 10000
+target_sur: 0.15
+items:
+  id: export/test_id/rows.jsonl
+  id_pmr: export/test_id/rows_pmr.jsonl
+  ood: export/test_ood_office/rows.jsonl
+  temporal: export/test_temporal/rows.jsonl
+systems:
+  E1:
+    greedy: {id: eval/test-e1p2-id/outputs.jsonl, ood: eval/test-e1p2-ood/outputs.jsonl,
+             temporal: eval/test-e1p2-temporal/outputs.jsonl}
+  E7:
+    greedy: {id: eval/test-e7p2-id/outputs.jsonl, ood: eval/test-e7p2-ood/outputs.jsonl,
+             temporal: eval/test-e7p2-temporal/outputs.jsonl,
+             id_pmr: eval/test-e7p2-pmr-id/outputs.jsonl}
+    samples: {id: eval/test-e8-e7p2-id-n8/outputs.jsonl, ood: eval/test-e8-e7p2-ood-n8/outputs.jsonl,
+              temporal: eval/test-e8-e7p2-temporal-n8/outputs.jsonl,
+              id_pmr: eval/test-e8-e7p2-pmr-id-n8/outputs.jsonl}
+    k: {id: eval/e8_e7p2sfinal_calib_n8/select_v2/operating_point.json,
+        id_pmr: eval/e8_e7p2sfinal_pmr_calib_n8/select_v2/operating_point.json}
+  E14:
+    greedy: {id: eval/test-e14p2-id/outputs.jsonl, ood: eval/test-e14p2-ood/outputs.jsonl,
+             temporal: eval/test-e14p2-temporal/outputs.jsonl,
+             id_pmr: eval/test-e14p2-pmr-id/outputs.jsonl}
+    samples: {id: eval/test-e8-e14p2-id-n8/outputs.jsonl, ood: eval/test-e8-e14p2-ood-n8/outputs.jsonl,
+              temporal: eval/test-e8-e14p2-temporal-n8/outputs.jsonl,
+              id_pmr: eval/test-e8-e14p2-pmr-id-n8/outputs.jsonl}
+    k: {id: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json,
+        ood: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json,
+        temporal: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json,
+        id_pmr: eval/e8_e14p2s600_pmr_calib_n8/select_v2/operating_point.json}
+  E14-300:
+    greedy: {id: eval/test-e14p2s300-id/outputs.jsonl}
+    samples: {id: eval/test-e8-e14p2s300-id-n8/outputs.jsonl}
+  E15:
+    greedy: {id: eval/test-e15-id/outputs.jsonl}
+    samples: {id: eval/test-e8-e15-id-n8/outputs.jsonl}
+  E11:
+    greedy: {id: eval/test-e11p2-id/outputs.jsonl}
+    samples: {id: eval/test-e8-e11p2-id-n8/outputs.jsonl}
+  E12:
+    greedy: {id: eval/test-e12p2-id/outputs.jsonl}
+    samples: {id: eval/test-e8-e12p2-id-n8/outputs.jsonl}

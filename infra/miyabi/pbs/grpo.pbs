@@ -1,0 +1,189 @@
+#!/bin/bash
+#PBS -q regular-g
+#PBS -l select=1
+#PBS -l walltime=04:00:00
+#PBS -W group_list=<PROJECT_GROUP>
+#PBS -N cgm-grpo
+#PBS -j oe
+#PBS -o logs/
+# GRPO (DAPO-style: clip 0.2/0.28, no KL, dynamic sampling, overlong filter) of Qwen3.8-27B from an
+# SFT model on one GH200, vLLM colocated (sleep level 2; cgm_ml.colocate_patch moves the trainer off
+# the GPU before vLLM wakes), our per-term reward ORMs (plan R-3), the job contract and W&B (photos
+# blocked by cgm_ml.wandb_guard). A long run is a chain of jobs with the same EXP, joined with
+# afterany: each job resumes from the latest verified checkpoint, so one failed job must not drop
+# the rest of the chain (as afterok did to E14 on 2026-10-12). E13:
+#   qsub -N cgm-e13 -v MODEL=runs/e6-pilot/merged,EXP=runs/e13-grpo-pilot,STEPS=50,GROUP=E13 \
+#     repo/infra/miyabi/pbs/grpo.pbs
+# Variables: MODEL (merged SFT weights, required), EXP (required), STEPS (600), DATA (train rows),
+# PRESET (reward preset: full / A / B / C), PROMPTS (16 per step), G (8 generations), LR (5e-6),
+# RANK (16), TEMP (1.0), MAX_LEN (256 completion tokens), GROUP (W&B group), EXTRA (more flags),
+# SAVE_STEPS (25), KEEP (verified checkpoints the contract keeps, 2), CKPT_EVERY_S (timed saves, 1800),
+# SEED (ms-swift's --seed and --data_seed, 42; E18 runs E14's recipe with 2),
+# NUMA_BIND (the host NUMA node for the job's memory, 0; "none" to leave the kernel's default),
+# CGM_EXACT_OFFLOAD (1: the trainer's exact-size host copy, cgm_ml.colocate_patch.HostMirror),
+# MODEL_TYPE and TEMPLATE (ms-swift's, default qwen3_5 and qwen3_8; Gemma 4: gemma4 and gemma4, its
+# thinking template with thinking off as below), ALLOW_UNMERGED=1 (a memory smoke on a base model
+# without MERGED.json).
+# TRAINER=hf trains LLM-jp-4-VL-9B, which neither vLLM nor ms-swift runs, with cgm_ml.train.grpo_hf
+# (transformers' Trainer, HF generate, the same recipe and reward): MODEL is then the base model and
+# SFT_ADAPTER its SFT LoRA checkpoint (merged in memory); PROMPTS, G, LR, RANK, TEMP and MAX_LEN are
+# that trainer's constants (the defaults here), and the contract resolves the resume point itself.
+# Without SFT_ADAPTER, MODEL is merged SFT weights (MERGED.json): Qwen3.5-9B from E23's start, to
+# check that trainer against ms-swift (the model's family comes from its config.json).
+# E14 keeps every save for the G3 evaluations: SAVE_STEPS=50,KEEP=40,CKPT_EVERY_S=7200.
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+RUN=$PWD/runs/${PBS_JOBID%%.*}_${PBS_JOBNAME}; mkdir -p "$RUN"
+git -C repo rev-parse HEAD > "$RUN/commit.txt"
+export WT=$PWD/repo
+source "$WT/infra/miyabi/env/env_g.sh"
+: "${MODEL:?set MODEL}" "${EXP:?set EXP}"
+case $MODEL in /*) ;; *) MODEL=$PWD/$MODEL ;; esac
+case $EXP in /*) ;; *) EXP=$PWD/$EXP ;; esac
+DATA=${DATA:-$PWD/data/inspection_vlm/v1/train/rows.jsonl}
+STEPS=${STEPS:-600}
+PROMPTS=${PROMPTS:-16}
+G=${G:-8}
+mkdir -p "$EXP"; echo "$EXP" > "$RUN/exp.txt"
+if [ "$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null)" = completed ]; then
+  echo "exit=0 phase=completed (already; nothing to do)" | tee "$RUN/summary.txt"
+  exit 0
+fi
+if [ "${TRAINER:-swift}" = hf ] && [ -n "${SFT_ADAPTER:-}" ]; then
+  case $SFT_ADAPTER in /*) ;; *) SFT_ADAPTER=$PWD/$SFT_ADAPTER ;; esac
+  test -s "$SFT_ADAPTER/adapter_model.safetensors" || { echo "no LoRA checkpoint at $SFT_ADAPTER" | tee "$RUN/summary.txt"; exit 2; }
+else
+  test -f "$MODEL/MERGED.json" || [ "${ALLOW_UNMERGED:-0}" = 1 ] || { echo "no merged model at $MODEL" | tee "$RUN/summary.txt"; exit 2; }
+fi
+# swift rlhf reads image paths verbatim: give it the rows with absolute paths
+python -m cgm_ml.datasets.rows resolve "$DATA" "$EXP/rows.resolved.jsonl" > /dev/null
+echo "model=$MODEL data=$DATA steps=$STEPS prompts=$PROMPTS g=$G preset=${PRESET:-full}" | tee "$RUN/plan.txt"
+sft_input=; [ "${TRAINER:-swift}" = hf ] && [ -n "${SFT_ADAPTER:-}" ] && sft_input="--input sft_adapter=$SFT_ADAPTER"
+# shellcheck disable=SC2086  # an optional --input
+cgm_provenance "$RUN" "$EXP" MODEL,EXP,STEPS,DATA,PRESET,PROMPTS,G,LR,RANK,TEMP,MAX_LEN,GROUP,EXTRA,SAVE_STEPS,KEEP,CKPT_EVERY_S,NUMA_BIND,CGM_EXACT_OFFLOAD,MODEL_TYPE,TEMPLATE,ALLOW_UNMERGED,TRAINER,SFT_ADAPTER,SEED \
+  --input model="$MODEL" --input data="$DATA" $sft_input \
+  || { echo "exit=6 phase=refused (no provenance)" | tee "$RUN/summary.txt"; exit 6; }
+WALLTIME_S=$(qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.walltime/ {split($2,t,":"); print t[1]*3600+t[2]*60+t[3]}')
+export CGM_DEADLINE_EPOCH=$(( $(date +%s) + ${WALLTIME_S:-14400} - 900 ))
+export CGM_REWARD_PRESET=${PRESET:-full}
+export WANDB_RUN_GROUP=${GROUP:-$(basename "$EXP")} WANDB_JOB_TYPE=grpo WANDB_TAGS=grpo,${PRESET:-full}
+NAME=$(basename "$EXP")
+export CGM_CONTRACT_ARGS="--job-id $NAME --kind training_step --work-units $STEPS --chunk-units 1 \
+  --status-file $EXP/status.json --checkpoint-dir $EXP/ckpt --resume-from $EXP/ckpt --resume-policy if-present \
+  --workload-id cgm-grpo --require-cuda --checkpoint-every-s ${CKPT_EVERY_S:-1800} --est-save-s 120 \
+  --keep-checkpoints ${KEEP:-2}"
+RESUME=; [ "${TRAINER:-swift}" = hf ] || RESUME=$(python -m cgm_ml.contract.resolve)  # grpo_hf resolves it itself
+nvidia-smi --query-gpu=timestamp,power.draw,memory.used --format=csv,noheader -l 1 > "$RUN/gpu_1hz.csv" &
+SMI=$!
+( while sleep 5; do ps -u "$USER" -o rss= | awk '{s+=$1} END {print strftime("%T"), s/1048576 " GiB"}'; done ) > "$RUN/host_rss.txt" &
+RSS=$!
+# Which process holds the memory, every 10 s: the processes above 1 GiB, with the anonymous, file,
+# shared and locked (pinned) parts of their RSS. A pinned host block is rounded up to a power of
+# two by PyTorch's caching host allocator, which cost gpu48-node 11 GiB (2026-10-11).
+( while sleep 10; do
+    t=$(date +%T)
+    for pid in $(ps -u "$USER" -o pid=,rss= | awk '$2 > 1048576 {print $1}'); do
+      awk -v t="$t" -v pid="$pid" '/^Name:/ {n = $2} /^(VmRSS|RssAnon|RssFile|RssShmem|VmLck|VmPin):/ {v[$1] = $2}
+        END {printf "%s %s %s rss %.1f anon %.1f file %.1f shmem %.1f locked %.1f pinned %.1f GiB\n", t, pid, n,
+          v["VmRSS:"] / 2^20, v["RssAnon:"] / 2^20, v["RssFile:"] / 2^20, v["RssShmem:"] / 2^20, v["VmLck:"] / 2^20, v["VmPin:"] / 2^20}' \
+        "/proc/$pid/status" 2>/dev/null || true
+    done
+  done ) > "$RUN/proc_mem.txt" &
+PROCMEM=$!
+# What the job's memory limit counts, once a second: rss + page cache + shmem. E14's first job was
+# killed at the limit while the 5-second rss sum above showed 90 GiB. The compute nodes run cgroup
+# v1 (PBS limits memory + swap: "memsw"); v2, as on the login nodes, is the fallback.
+CGMEM=
+PROC_CGROUP=${PROC_CGROUP:-/proc/self/cgroup}
+# The sampler below did not start on the compute nodes (E14's jobs 3532911, 3532912): keep what it saw.
+{ cat "$PROC_CGROUP"; ls -ld /sys/fs/cgroup /sys/fs/cgroup/memory /sys/fs/cgroup/pbs_jobs.service 2>&1
+  ls -l "/sys/fs/cgroup/memory/pbs_jobs.service/jobid/$PBS_JOBID" "/sys/fs/cgroup/pbs_jobs.service/jobid/$PBS_JOBID" 2>&1 | head -40
+} > "$RUN/cgroup_debug.txt" 2>&1 || true
+CGROOT=${CGROOT:-/sys/fs/cgroup}
+cg1=$(awk -F: '$2 ~ /(^|,)memory(,|$)/ {print $3; exit}' "$PROC_CGROUP")
+cg2=$(awk -F: '$1 == "0" && $2 == "" {print $3; exit}' "$PROC_CGROUP")
+if [ -n "$cg1" ] && [ -r "$CGROOT/memory$cg1/memory.memsw.usage_in_bytes" ]; then
+  CG=$CGROOT/memory$cg1 CG_USED=memory.memsw.usage_in_bytes CG_PEAK=memory.memsw.max_usage_in_bytes
+  CG_HITS=memory.memsw.failcnt CG_KEYS="total_rss total_cache total_shmem"
+  echo "cgroup v1 $cg1 memsw limit $(awk '{printf "%.2f GiB", $1 / 2^30}' "$CG/memory.memsw.limit_in_bytes")" > "$RUN/cgroup_mem.txt"
+else
+  while [ -n "$cg2" ] && [ "$cg2" != / ] && [ "$(cat "$CGROOT$cg2/memory.max" 2>/dev/null)" = max ]; do cg2=${cg2%/*}; done
+  CG=$CGROOT$cg2 CG_USED=memory.current CG_PEAK=memory.peak CG_HITS=memory.events CG_KEYS="anon file shmem"
+  if [ -r "$CG/$CG_USED" ]; then echo "cgroup v2 $cg2 memory.max $(cat "$CG/memory.max")" > "$RUN/cgroup_mem.txt"; fi
+fi
+if [ -s "$RUN/cgroup_mem.txt" ] && [ -r "$CG/memory.stat" ]; then
+  ( while sleep 1; do
+      awk -v t="$(date +%T)" -v used="$(cat "$CG/$CG_USED")" -v keys="$CG_KEYS" '
+        BEGIN {n = split(keys, k, " ")} {v[$1] = $2}
+        END {printf "%s used %.2f", t, used / 2^30; for (i = 1; i <= n; i++) printf " %s %.2f", k[i], v[k[i]] / 2^30; print " GiB"}' \
+        "$CG/memory.stat"
+    done ) >> "$RUN/cgroup_mem.txt" &
+  CGMEM=$!
+fi
+# glibc's per-thread malloc arenas keep freed memory in multi-threaded processes; two arenas trim
+# that slack (the job's start already peaks at 98-100 GiB of a ~100 GiB limit). No effect on numerics.
+export MALLOC_ARENA_MAX=${MALLOC_ARENA_MAX:-2}
+# Host memory on the CPU's node only. The GH200's HBM is NUMA node 1 of the host, and with the
+# kernel's default policy a page lands there when node 0 is short (e.g. of page cache that earlier
+# jobs left); a "host" copy in HBM is GPU memory vLLM cannot use (E15 failed at start with 40.2 GB
+# in use, 2026-10-13). GPU allocations do not follow this policy (probe 3549493 allocated 16 GiB of
+# GPU memory under --membind=0). The trainer's host copy is HostMirror: exact size, pinned, reused.
+BIND=()
+if [ "${NUMA_BIND:-0}" != none ] && command -v numactl > /dev/null; then BIND=(numactl --membind="${NUMA_BIND:-0}"); fi
+export CGM_EXACT_OFFLOAD=${CGM_EXACT_OFFLOAD:-1}
+{ echo "bind: ${BIND[*]:-none}  exact offload: $CGM_EXACT_OFFLOAD  zone_reclaim_mode: $(cat /proc/sys/vm/zone_reclaim_mode)"
+  numactl -H 2>&1 | grep -E "size|free"; } > "$RUN/numa_start.txt"
+# Where the node's pages are, every 10 s (node 0: CPU memory, node 1: the GPU's HBM).
+( while sleep 10; do
+    t=$(date +%T)
+    for n in 0 1; do
+      awk -v t="$t" -v n="$n" '{v[$3] = $4} END {printf "%s node%s free %.1f anon %.1f file %.1f GiB\n", t, n,
+        v["MemFree:"] / 2^20, v["AnonPages:"] / 2^20, v["FilePages:"] / 2^20}' "/sys/devices/system/node/node$n/meminfo"
+    done
+  done ) > "$RUN/numa_mem.txt" &
+NUMAMEM=$!
+trap 'kill "$SMI" "$RSS" "$PROCMEM" "$NUMAMEM" $CGMEM 2>/dev/null || true' EXIT
+
+status=0
+if [ "${TRAINER:-swift}" = hf ]; then
+  # shellcheck disable=SC2086  # the contract's flags, one word each
+  sft_args=(); [ -n "${SFT_ADAPTER:-}" ] && sft_args=(--sft-adapter "$SFT_ADAPTER")
+  "${BIND[@]}" python -m cgm_ml.train.grpo_hf --model "$MODEL" "${sft_args[@]}" \
+    --dataset "$EXP/rows.resolved.jsonl" --save-steps "${SAVE_STEPS:-25}" $CGM_CONTRACT_ARGS ${EXTRA:-} \
+    > "$RUN/grpo.log" 2>&1 || status=$?
+else
+"${BIND[@]}" swift rlhf --rlhf_type grpo \
+  --model "$MODEL" --model_type "${MODEL_TYPE:-qwen3_5}" --template "${TEMPLATE:-qwen3_8}" \
+  --dataset "$EXP/rows.resolved.jsonl" --split_dataset_ratio 0 \
+  --tuner_type lora --target_modules all-linear --lora_rank "${RANK:-16}" --lora_alpha "$(( ${RANK:-16} * 2 ))" \
+  --freeze_vit true --freeze_aligner true \
+  --torch_dtype bfloat16 --attn_impl sdpa --gradient_checkpointing true \
+  --external_plugins "$WT/ml/src/cgm_ml/swift_plugin.py" \
+  --reward_funcs cgm_format cgm_type cgm_deg cgm_safe cgm_guide cgm_cons cgm_len \
+  --reward_weights 1 1 1 1 1 1 1 \
+  --use_vllm true --vllm_mode colocate --vllm_gpu_memory_utilization 0.75 \
+  --vllm_max_model_len 3072 --sleep_level 2 --offload_model true --offload_optimizer true \
+  --num_generations "$G" --per_device_train_batch_size "$G" --gradient_accumulation_steps "$PROMPTS" \
+  --max_completion_length "${MAX_LEN:-256}" --temperature "${TEMP:-1.0}" --enable_thinking false \
+  --loss_type dapo --epsilon 0.2 --epsilon_high 0.28 --beta 0 --learning_rate "${LR:-5e-6}" \
+  --dynamic_sample true --max_resample_times 3 --overlong_filter true \
+  --max_steps "$STEPS" --logging_steps 1 --save_steps "${SAVE_STEPS:-25}" --log_completions true \
+  --dataloader_num_workers 1 --seed "${SEED:-42}" --data_seed "${SEED:-42}" \
+  --output_dir "$EXP/ckpt" --add_version false --report_to tensorboard wandb \
+  --run_name "$NAME-${PBS_JOBID%%.*}" \
+  --callbacks cgm_contract ${RESUME:+--resume_from_checkpoint "$RESUME"} ${EXTRA:-} \
+  > "$RUN/grpo.log" 2>&1 || status=$?
+fi
+phase=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null || echo unknown)
+{
+  echo "exit=$status phase=$phase"
+  echo "host rss peak: $(sort -k2 -n "$RUN/host_rss.txt" | tail -1)"
+  if [ -n "$CGMEM" ]; then
+    echo "cgroup: $(head -1 "$RUN/cgroup_mem.txt")"
+    echo "cgroup peak (kernel): $(awk '{printf "%.2f GiB", $1 / 2^30}' "$CG/$CG_PEAK" 2>/dev/null || echo n/a);" \
+      "largest 1 s sample: $(grep ' used ' "$RUN/cgroup_mem.txt" | sort -k3 -n | tail -1 || true);" \
+      "limit hits: $(tr '\n' ' ' < "$CG/$CG_HITS" 2>/dev/null || true)"
+  fi
+  echo "gpu peak MiB: $(awk -F', ' '{v = $3; sub(/ MiB/, "", v); v += 0; if (v > m) m = v} END {print m}' "$RUN/gpu_1hz.csv")"
+} | tee "$RUN/summary.txt"
+exit "$status"

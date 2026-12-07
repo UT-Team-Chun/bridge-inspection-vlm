@@ -1,0 +1,173 @@
+# Generated from base_models_val.yaml by infra/repro/make_test_configs.py; do not edit.
+# The same systems on test-ID: val outputs replaced by their sealed test outputs
+# (fetched after G4), val items by test-ID's, val-only systems dropped.
+title: Base-model comparison (test-ID)
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/test_id/rows.jsonl
+groups:
+  zs: test-ID・写真＋部材（PM）、学習前のモデル（差は Qwen3.8-27B のゼロショットとの比較）
+  sft: test-ID・写真＋部材（PM）、同じデータと手順で SFT した後と、その上に同じ RL（差は Qwen3.8-27B の SFT、E7 との比較）
+baselines:
+  zs: E1
+  sft: E7
+systems:
+- id: E1
+  label: Qwen3.8-27B
+  outputs: eval/test-e1p2-id/outputs.jsonl
+  group: zs
+- id: G4
+  label: Gemma 4 31B
+  outputs: eval/test-g4zs-id/outputs.jsonl
+  group: zs
+- id: Q35
+  label: Qwen3.5-9B
+  outputs: eval/test-q35zs-id/outputs.jsonl
+  group: zs
+- id: LJ
+  label: LLM-jp-4-VL-9B
+  outputs: eval/test-ljzs-id/outputs.jsonl
+  group: zs
+- id: GPT61
+  label: GPT-6.1 Sol
+  outputs: eval/test_gpt-6.1-sol_id/outputs.jsonl
+  group: zs
+- id: GPT61-high
+  label: GPT-6.1 Sol (high)
+  outputs: eval/test_gpt-6.1-sol-high_id/outputs.jsonl
+  group: zs
+- id: ASTRA
+  label: GPT-6 Astra (high)
+  outputs: eval/test_gpt-6-astra-high_id/outputs.jsonl
+  group: zs
+- id: OPUS
+  label: Claude Opus 5.5 (high)
+  outputs: eval/test_claude-opus-5-5-high_id/outputs.jsonl
+  group: zs
+- id: FABLE
+  label: Claude Fable 5.1 (high)
+  outputs: eval/test_claude-fable-5-1-high_id/outputs.jsonl
+  group: zs
+- id: ARGON
+  label: Gemini 4 Argon (high)
+  outputs: eval/test_gemini-4-argon-high_id/outputs.jsonl
+  group: zs
+- id: E7
+  label: Qwen3.8-27B SFT (E7)
+  outputs: eval/test-e7p2-id/outputs.jsonl
+  samples: eval/test-e8-e7p2-id-n8/outputs.jsonl
+  k: 2
+  group: sft
+- id: G4-SFT
+  label: Gemma 4 31B SFT
+  outputs: eval/test-g4sft-id/outputs.jsonl
+  samples: eval/test-e8-g4sft-id-n8/outputs.jsonl
+  k: 3
+  group: sft
+- id: Q35-SFT
+  label: Qwen3.5-9B SFT
+  outputs: eval/test-q35sft-id/outputs.jsonl
+  samples: eval/test-e8-q35sft-id-n8/outputs.jsonl
+  k: 2
+  group: sft
+- id: LJ-SFT
+  label: LLM-jp-4-VL-9B SFT
+  outputs: eval/test-ljvlsft-id/outputs.jsonl
+  samples: eval/test-e8-ljvlsftk0-id-n8/outputs.jsonl
+  k: 1
+  group: sft
+- id: E14-300
+  label: Qwen3.8-27B SFT+RL 300 steps (E14)
+  outputs: eval/test-e14p2s300-id/outputs.jsonl
+  samples: eval/test-e8-e14p2s300-id-n8/outputs.jsonl
+  group: sft
+- id: Q35-RL
+  label: Qwen3.5-9B SFT+RL 300 steps (E23)
+  outputs: eval/test-q35rl-id/outputs.jsonl
+  samples: eval/test-e8-q35rl-id-n8/outputs.jsonl
+  k: 1
+  group: sft
+- id: G4-RL
+  label: Gemma 4 31B SFT+RL 300 steps (E22)
+  outputs: eval/test-g4rl-id/outputs.jsonl
+  samples: eval/test-e8-g4rl-id-n8/outputs.jsonl
+  k: 2
+  group: sft
+- id: LJ-RL
+  label: LLM-jp-4-VL-9B SFT+RL 300 steps (E24)
+  outputs: eval/test-ljvlrl-id/outputs.jsonl
+  samples: eval/test-e8-ljvlrl-id-n8/outputs.jsonl
+  k: 1
+  group: sft
+- id: E14
+  label: Qwen3.8-27B SFT+RL (E14-600)
+  outputs: eval/test-e14p2-id/outputs.jsonl
+  samples: eval/test-e8-e14p2-id-n8/outputs.jsonl
+  k: 1
+  group: sft
+figures:
+- name: base_models_zero_shot
+  title: open models and closed models, no training
+  kind: bars
+  x:
+  - E1
+  - G4
+  - Q35
+  - LJ
+  - GPT61
+  references:
+  - E7
+- name: base_models_sft
+  title: after SFT (same data and recipe as E7)
+  kind: bars
+  x:
+  - E7
+  - G4-SFT
+  - Q35-SFT
+  - LJ-SFT
+  references:
+  - E14
+curves:
+- E7
+- E14-300
+- G4-SFT
+- G4-RL
+- Q35-SFT
+- Q35-RL
+- LJ-SFT
+- LJ-RL
+stages:
+  names:
+  - zero-shot
+  - SFT
+  - SFT+RL (300 steps)
+  effects:
+  - SFT effect
+  - RL effect
+  rows:
+  - label: Qwen3.8-27B
+    systems:
+    - E1
+    - E7
+    - E14-300
+  - label: Gemma 4 31B
+    systems:
+    - G4
+    - G4-SFT
+    - G4-RL
+  - label: Qwen3.5-9B
+    systems:
+    - Q35
+    - Q35-SFT
+    - Q35-RL
+  - label: LLM-jp-4-VL-9B
+    systems:
+    - LJ
+    - LJ-SFT
+    - LJ-RL
+  references:
+  - GPT61
+  note: RL はどの土台も同じ設定の GRPO を 300 step（Qwen3.8-27B は 600 step 回した E14 の 300 step の時点の値。600 step の値は下の表）。
+    LLM-jp-4-VL-9B は ms-swift と vLLM が使えないので、同じ設定を transformers で書き直した GRPO（cgm_ml.train.grpo_hf）で回した。

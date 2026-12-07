@@ -1,0 +1,43 @@
+[project]
+name = "cgm-ml"
+version = "0.1.0"
+description = "Training, inference, verifiable-reward scoring, risk-aware sample selection, and evaluation code for Bridge Inspection VLM (OES 2027)"
+requires-python = ">=3.12,<3.13"
+# Light dependencies only. The GPU stacks (torch, vllm, ms-swift) are installed per site
+# from ml/requirements/*.txt, because they cannot be resolved on macOS.
+dependencies = ["pillow>=10.0", "pyyaml>=6.0", "numpy>=1.26", "openpyxl>=3.1"]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+report = [
+    "matplotlib>=3.9",
+]
+# The clusters' torch stack (ml/requirements/miyabi-g-aarch64.txt: torch, torchvision, transformers,
+# peft, and qwen-vl-utils with its av), CPU wheels on the Mac, for the tests that import them:
+# uv run --group torch python -m pytest
+torch = [
+    "torch==2.13.0",
+    "torchvision==0.28.0",
+    "transformers==5.16.1",
+    "peft==0.20.0",
+    "qwen-vl-utils==0.0.14",
+    "av==19.0.1",
+]
+analysis = [
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cgm_ml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "../alg"]
+
+[tool.ruff]
+line-length = 99

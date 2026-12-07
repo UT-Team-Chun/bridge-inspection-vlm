@@ -1,0 +1,90 @@
+#!/bin/bash
+#PBS -q short-g
+#PBS -l select=1
+#PBS -l walltime=08:00:00
+#PBS -W group_list=<PROJECT_GROUP>
+#PBS -N cgm-sft
+#PBS -j oe
+#PBS -o logs/
+# LoRA SFT of Qwen3.8-27B (bf16 base, plan R-3: r 64, alpha 128, lr 1e-4 cosine, global batch 64,
+# max length 2048, thinking off) on one GH200 under the job contract. A run longer than one
+# walltime is chained: submit the next job with the same EXP (qsub -W depend=afterok:<id>) and it
+# resumes from the newest verified checkpoint; a finished EXP ends at once. Example (E6 pilot):
+#   qsub -N cgm-e6 -v DATA=data/inspection_vlm/v1/train/sft.jsonl,EXP=runs/e6-pilot,FRACTION=0.2,EPOCHS=1 \
+#     repo/infra/miyabi/pbs/sft.pbs
+# Variables: DATA (sft.jsonl, required), EXP (experiment dir, required), FRACTION (1.0, a seeded
+# subset by row id), EPOCHS (2), GLOBAL_BATCH (64), MICRO_BATCH (2), SAVE_STEPS (100),
+# EXTRA (more swift flags), MODEL (the base, default the pinned Qwen3.8 bf16), MODEL_TYPE and TEMPLATE
+# (ms-swift's, default qwen3_5 and qwen3_8; Gemma 4: gemma4, with EXTRA="--enable_thinking false"),
+# SEED (ms-swift's --seed and --data_seed; the recipe's 42 when unset; appended last, so it wins).
+# Work units = optimizer steps = ceil(rows x EPOCHS / GLOBAL_BATCH).
+# A long run is a chain of jobs with the same EXP (qsub -W depend=afterok:<previous>): a stop at the
+# deadline exits 0 after a verified checkpoint, the next job resumes, and a job that finds the run
+# completed ends at once.
+# PARITY (a prompt_ids.jsonl from batch_infer.pbs with --keep-prompt-ids) with PARITY_ITEMS (its rows)
+# first checks that the inference prompts are prefixes of the training sequences of MODEL, MODEL_TYPE
+# and TEMPLATE (cgm_ml.infer.prompt_parity, CPU); a mismatch exits 4 before any training, and the
+# jobs chained afterok do not run. It runs here, not on a login node: the heavy imports there were
+# followed by the loss of the connection twice (2026-10-15).
+# TRAINER=hf trains with cgm_ml.train.sft_hf (transformers' Trainer and PEFT) instead of ms-swift:
+# LLM-jp-4-VL, whose remote code ms-swift does not register; same recipe and flags (MODEL_TYPE and
+# TEMPLATE are ignored; its prompt is shared with inference by construction, so no PARITY).
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+RUN=$PWD/runs/${PBS_JOBID%%.*}_${PBS_JOBNAME}; mkdir -p "$RUN"
+git -C repo rev-parse HEAD > "$RUN/commit.txt"
+export WT=$PWD/repo
+source "$WT/infra/miyabi/env/env_g.sh"
+: "${DATA:?set DATA}" "${EXP:?set EXP}"
+case $DATA in /*) ;; *) DATA=$PWD/$DATA ;; esac
+case $EXP in /*) ;; *) EXP=$PWD/$EXP ;; esac
+mkdir -p "$EXP"; echo "$EXP" > "$RUN/exp.txt"
+# a chained job after the run already finished: nothing to load, nothing to spend
+if [ "$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null)" = completed ]; then
+  echo "exit=0 phase=completed (already; nothing to do)" | tee "$RUN/summary.txt"
+  exit 0
+fi
+if [ -n "${PARITY:-}" ]; then
+  ps=0
+  python -m cgm_ml.infer.prompt_parity --model "${MODEL:-$CGM_BASE_BF16}" --model-type "${MODEL_TYPE:-qwen3_5}" \
+    --template "${TEMPLATE:-qwen3_8}" --items "${PARITY_ITEMS:?set PARITY_ITEMS}" --prompt-ids "$PARITY" \
+    > "$RUN/prompt_parity.txt" 2>&1 || ps=$?
+  tail -1 "$RUN/prompt_parity.txt"
+  if [ "$ps" -ne 0 ]; then
+    echo "exit=4 phase=prompt-parity ($(tail -1 "$RUN/prompt_parity.txt"))" | tee "$RUN/summary.txt"
+    exit 4
+  fi
+fi
+FRACTION=${FRACTION:-1.0}
+EPOCHS=${EPOCHS:-2}
+GLOBAL_BATCH=${GLOBAL_BATCH:-64}
+MICRO_BATCH=${MICRO_BATCH:-2}
+ROWS=$(python -m cgm_ml.datasets.rows count "$DATA" --fraction "$FRACTION")
+STEPS=$(( (ROWS * EPOCHS + GLOBAL_BATCH - 1) / GLOBAL_BATCH ))
+GA=$(( GLOBAL_BATCH / MICRO_BATCH ))
+echo "data=$DATA rows=$ROWS fraction=$FRACTION epochs=$EPOCHS steps=$STEPS micro=$MICRO_BATCH ga=$GA" \
+  | tee "$RUN/plan.txt"
+WALLTIME_S=$(qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.walltime/ {split($2,t,":"); print t[1]*3600+t[2]*60+t[3]}')
+export CGM_DEADLINE_EPOCH=$(( $(date +%s) + ${WALLTIME_S:-28800} - 900 ))
+export CGM_OUT_DIR=$EXP/data  # the resolved rows (absolute image paths) of this subset
+cgm_provenance "$RUN" "$EXP" MODEL,DATA,EXP,FRACTION,EPOCHS,GLOBAL_BATCH,MICRO_BATCH,SAVE_STEPS,MODEL_TYPE,TEMPLATE,TRAINER,PARITY,PARITY_ITEMS,EXTRA,SEED \
+  --input model="${MODEL:-$CGM_BASE_BF16}" --input data="$DATA" \
+  || { echo "exit=6 phase=refused (no provenance)" | tee "$RUN/summary.txt"; exit 6; }
+nvidia-smi --query-gpu=timestamp,power.draw,memory.used --format=csv,noheader -l 1 > "$RUN/gpu_1hz.csv" &
+SMI=$!
+trap 'kill "$SMI" 2>/dev/null || true' EXIT
+
+status=0
+case ${TRAINER:-swift} in swift) TRAIN=cgm_ml.train.sft ;; hf) TRAIN=cgm_ml.train.sft_hf ;; *) echo "TRAINER=$TRAINER?"; exit 2 ;; esac
+python -m "$TRAIN" --recipe lora-bf16 --dataset "$DATA" --fraction "$FRACTION" \
+  --model "${MODEL:-$CGM_BASE_BF16}" --model-type "${MODEL_TYPE:-qwen3_5}" --template "${TEMPLATE:-qwen3_8}" \
+  --save-steps "${SAVE_STEPS:-100}" \
+  --job-id "$(basename "$EXP")" --kind training_step --work-units "$STEPS" --chunk-units 1 \
+  --status-file "$EXP/status.json" --checkpoint-dir "$EXP/ckpt" --resume-from "$EXP/ckpt" \
+  --resume-policy if-present --workload-id cgm-sft --require-cuda \
+  --checkpoint-every-s 1800 --est-save-s 120 \
+  --per_device_train_batch_size "$MICRO_BATCH" --gradient_accumulation_steps "$GA" \
+  ${EXTRA:-} ${SEED:+--seed $SEED --data_seed $SEED} > "$RUN/sft.log" 2>&1 || status=$?
+phase=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null || echo unknown)
+echo "exit=$status phase=$phase" | tee "$RUN/summary.txt"
+exit "$status"

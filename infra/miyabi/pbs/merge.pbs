@@ -1,0 +1,96 @@
+#!/bin/bash
+#PBS -q short-g
+#PBS -l select=1
+#PBS -l walltime=01:00:00
+#PBS -W group_list=<PROJECT_GROUP>
+#PBS -N cgm-merge
+#PBS -j oe
+#PBS -o logs/
+# Merge an SFT/RL LoRA checkpoint into the bf16 base for evaluation (vLLM's LoRA path is not
+# trusted for this architecture, plan A-3), with swift export. The checkpoint is the newest one
+# under $EXP/ckpt whose manifest verifies (the job contract's own check), unless CKPT is given.
+#   qsub -v EXP=runs/e6-pilot [-W depend=afterok:<sft job>] repo/infra/miyabi/pbs/merge.pbs
+# Writes $EXP/merged/ (safetensors + processor files) and $EXP/merged/MERGED.json last.
+# BASE (default the pinned bf16 base) and OUT (default $EXP/merged) let an RL checkpoint go onto
+# the SFT model it was trained from, e.g. a G3 look at E14 (its LoRA sits on E7's merged weights):
+#   qsub -v EXP=runs/e14-grpo,CKPT=runs/e14-grpo/ckpt/checkpoint-100,BASE=runs/e7-azure/merged,\
+#     OUT=runs/e14-grpo/merged-100,ALLOW_PARTIAL=1 repo/infra/miyabi/pbs/merge.pbs
+# A training job that stopped at its deadline also exits 0 (the job contract), so an afterok chain
+# would merge a half-trained adapter: the merge refuses unless $EXP/status.json says "completed"
+# (ALLOW_PARTIAL=1 overrides, for a deliberate look at an intermediate checkpoint).
+# MERGER=peft merges with cgm_ml.merge_lora instead of swift export: a LoRA trained outside ms-swift
+# (cgm_ml.train.grpo_hf on Qwen3.5-9B); CKPT then names the checkpoint directory.
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+RUN=$PWD/runs/${PBS_JOBID%%.*}_${PBS_JOBNAME}; mkdir -p "$RUN"
+git -C repo rev-parse HEAD > "$RUN/commit.txt"
+export WT=$PWD/repo
+source "$WT/infra/miyabi/env/env_g.sh"
+: "${EXP:?set EXP}"
+case $EXP in /*) ;; *) EXP=$PWD/$EXP ;; esac
+BASE=${BASE:-$CGM_BASE_BF16}
+case $BASE in /*) ;; *) BASE=$PWD/$BASE ;; esac
+OUT=${OUT:-$EXP/merged}
+case $OUT in /*) ;; *) OUT=$PWD/$OUT ;; esac
+case ${CKPT:-} in ""|/*) ;; *) CKPT=$PWD/$CKPT ;; esac
+phase=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null || echo unknown)
+if [ "$phase" != completed ] && [ "${ALLOW_PARTIAL:-0}" != 1 ]; then
+  echo "training phase is '$phase', not 'completed': resubmit the training job with the same EXP first" | tee "$RUN/summary.txt"
+  exit 3
+fi
+if [ -z "${CKPT:-}" ]; then
+  CKPT=$(python - "$EXP/ckpt" <<'PY'
+import sys
+from pathlib import Path
+
+from cgm_ml.contract.checkpoint import find_resumable
+
+scan = find_resumable(Path(sys.argv[1]), config_digest=None)
+if scan.chosen is None:
+    sys.exit(f"no verified checkpoint under {sys.argv[1]}: {scan.refusals()}")
+print(scan.chosen.path)
+PY
+)
+fi
+cgm_provenance "$RUN" "" EXP,CKPT,BASE,OUT,ALLOW_PARTIAL,MODEL_TYPE,TEMPLATE,MERGER \
+  --input base="$BASE" --input checkpoint="$CKPT" \
+  || { echo "exit=6 phase=refused (no provenance)" | tee "$RUN/summary.txt"; exit 6; }
+echo "ckpt=$CKPT base=$BASE out=$OUT" | tee "$RUN/summary.txt"
+rm -rf "$OUT.part"
+status=0
+if [ "${MERGER:-swift}" = peft ]; then
+  # a LoRA trained outside ms-swift (cgm_ml.train.grpo_hf on a Qwen model): peft's merge, one shard at
+  # a time; it refuses an adapter module the base lacks, and writes its own MERGED.json (kept below)
+  python -m cgm_ml.merge_lora --base "$BASE" --adapter "$CKPT" --out "$OUT.part" > "$RUN/merge.log" 2>&1 || status=$?
+else
+# --external_plugins: swift export reloads it from the checkpoint's args.json when not given, and a
+# checkpoint trained elsewhere (E7's last segment on onprem-k8s) names a path that does not exist here.
+swift export --model "$BASE" --model_type "${MODEL_TYPE:-qwen3_5}" --template "${TEMPLATE:-qwen3_8}" \
+  --adapters "$CKPT" --merge_lora true --torch_dtype bfloat16 \
+  --external_plugins "$WT/ml/src/cgm_ml/swift_plugin.py" \
+  --output_dir "$OUT.part" > "$RUN/merge.log" 2>&1 || status=$?
+fi
+if [ "$status" = 0 ]; then
+  rm -rf "$OUT"
+  mv "$OUT.part" "$OUT"
+  python - "$OUT" "$CKPT" "$BASE" <<'PY'
+import json
+import sys
+import time
+from pathlib import Path
+
+merged, ckpt, base = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+weights = sorted(p.name for p in merged.glob("*.safetensors"))
+# Qwen-VL writes preprocessor_config.json, Gemma 4 processor_config.json (its merge 3559615 was
+# refused here, 2026-10-18)
+if not weights or not any((merged / n).exists() for n in ("preprocessor_config.json", "processor_config.json")):
+    sys.exit(f"incomplete merge in {merged}: {weights[:3]}")
+record = {"adapter": ckpt, "base": base, "weights": len(weights), "t": time.time()}
+if (merged / "MERGED.json").exists():  # cgm_ml.merge_lora's record (digests, scaling, modules)
+    record = json.loads((merged / "MERGED.json").read_text()) | record
+(merged / "MERGED.json").write_text(json.dumps(record, indent=2))
+print(json.dumps(record))
+PY
+fi
+echo "exit=$status" | tee -a "$RUN/summary.txt"
+exit "$status"

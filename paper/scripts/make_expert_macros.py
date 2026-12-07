@@ -1,0 +1,135 @@
+"""Macros for the expert rating study (cgm_ml.expert.analysis's analysis.json).
+
+    python3 scripts/make_expert_macros.py ../../research/measurements/oes2027_expert/analysis.json \
+        generated/expert.tex
+
+Every number is \\res{expert}{<group>}{<key>} (numbers.tex: \\EX{<group>}{<key>}). Pair names such as
+"E7 vs E14" become "E7-vs-E14".
+
+- ``pair``: ``<pair>@items``, ``@judgments``, ``@ties``, ``@wins@<system>``, ``@rate`` (the second
+  system's win rate, ``@lo``, ``@hi``; ``@pct`` versions), ``@first``, ``@second``.
+- ``bt``: ``<system>@est`` (``@lo``, ``@hi``), ``order`` (systems, strongest first), ``judgments``.
+- ``raters``: ``alpha`` (nominal, preferences), ``agreement@pct``, ``alpha_usability`` (ordinal),
+  ``intra@pref@pct``, ``intra@use@pct``, ``attention@pct``, ``items``.
+- ``use``: ``<system>@accept@pct``, ``@revise@pct``, ``@reject@pct``, ``@rated``.
+- ``auto`` (when the report has them): ``tau@<metric>`` (``@lo``, ``@hi``, ``@share1@pct``: the
+  replicates with tau 1), ``judge@agree@pct``, ``judge@kappa``, ``judge@judgments``.
+- ``rows``: ``returned``, ``complete``, ``unanswered``.
+"""
+
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any
+
+
+def num(value: Any, digits: int = 2) -> str:  # noqa: ANN401 - JSON values
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return "--"
+    return f"{float(value):.{digits}f}"
+
+
+def pct(value: Any) -> str:  # noqa: ANN401
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return "--"
+    return f"{float(value) * 100:.1f}"
+
+
+DISPLAY_NAMES = {
+    "inspector": "the inspector's record",
+    "E7": "SFT",
+    "E14": "RL with selection",
+    "E1": "the zero-shot model",
+}
+
+
+def key(name: str) -> str:
+    return name.replace(" ", "-")
+
+
+def display_order(order: list[str]) -> str:
+    return " $>$ ".join(DISPLAY_NAMES.get(s, s) for s in order)
+
+
+def interval(prefix: str, q: dict[str, Any], out: dict[str, str], digits: int = 2) -> None:
+    out[prefix] = num(q.get("estimate"), digits)
+    out[f"{prefix}@lo"] = num(q.get("low"), digits)
+    out[f"{prefix}@hi"] = num(q.get("high"), digits)
+    out[f"{prefix}@pct"] = pct(q.get("estimate"))
+    out[f"{prefix}@pctlo"] = pct(q.get("low"))
+    out[f"{prefix}@pcthi"] = pct(q.get("high"))
+
+
+def macros(report: dict[str, Any]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    rows = report.get("rows", {})
+    out |= {f"rows@{k}": str(rows.get(k, "--")) for k in ("returned", "complete", "unanswered")}
+    for name, p in report.get("pairs", {}).items():
+        k = f"pair@{key(name)}"
+        out |= {f"{k}@items": str(p["items"]), f"{k}@judgments": str(p["judgments"]),
+                f"{k}@ties": str(p["ties"]), f"{k}@first": p["first"], f"{k}@second": p["second"]}  # fmt: skip
+        for system, wins in p["wins"].items():
+            out[f"{k}@wins@{key(system)}"] = str(wins)
+        interval(f"{k}@rate", p["second_win_rate"], out)
+    bt = report.get("bradley_terry", {})
+    for system, q in bt.get("strengths", {}).items():
+        interval(f"bt@{key(system)}@est", q, out)
+    out["bt@order"] = display_order(bt.get("order", []))
+    out["bt@judgments"] = str(bt.get("judgments", "--"))
+    sens = report.get("sensitivity", {})
+    for sname, sblock in sens.items():
+        sk = key(sname.replace("_", "-"))
+        out[f"sens@{sk}@left_out"] = str(sblock.get("left_out", "--"))
+        if "bradley_terry" in sblock:
+            out[f"sens@{sk}@order"] = display_order(sblock["bradley_terry"].get("order", []))
+        for pname, p in sblock.get("pairs", {}).items():
+            interval(f"sens@{sk}@{key(pname)}@rate", p["second_win_rate"], out)
+    inter = report.get("raters", {}).get("inter", {})
+    intra = report.get("raters", {}).get("intra", {})
+    attention = report.get("raters", {}).get("attention", {})
+    out |= {
+        "raters@items": str(inter.get("items", "--")),
+        "raters@alpha": num(inter.get("preference", {}).get("alpha_nominal")),
+        "raters@agreement@pct": pct(inter.get("preference", {}).get("agreement")),
+        "raters@alpha_usability": num(inter.get("usability", {}).get("alpha_ordinal")),
+        "raters@intra@pref@pct": pct(intra.get("same_preference")),
+        "raters@intra@use@pct": pct(intra.get("same_usability")),
+        "raters@attention@pct": pct(attention.get("pass_rate")),
+    }
+    for system, u in report.get("usability", {}).items():
+        k = f"use@{key(system)}"
+        out[f"{k}@rated"] = str(u["rated"])
+        for level in ("accept", "revise", "reject"):
+            out[f"{k}@{level}@pct"] = pct(u["shares"].get(level))
+    automatic = report.get("automatic", {})
+    for metric, t in automatic.get("kendall", {}).items():
+        k = f"auto@tau@{key(metric)}"
+        out[k] = num(t.get("tau"))
+        if isinstance(t.get("replicates"), dict):
+            out[f"{k}@lo"] = num(t["replicates"].get("low"))
+            out[f"{k}@hi"] = num(t["replicates"].get("high"))
+        out[f"{k}@share1@pct"] = pct(t.get("share_tau_1"))
+    judge = automatic.get("judge")
+    if isinstance(judge, dict) and "agreement" in judge:
+        out["auto@judge@agree@pct"] = pct(judge["agreement"])
+        out["auto@judge@kappa"] = num(judge.get("kappa"))
+        out["auto@judge@judgments"] = str(judge.get("judgments", "--"))
+    return out
+
+
+def main() -> None:
+    source, target = Path(sys.argv[1]), Path(sys.argv[2])
+    out = macros(json.loads(source.read_text(encoding="utf-8")))
+    lines = ["% Generated by scripts/make_expert_macros.py from the expert analysis; do not edit.",
+             "\\makeatletter"]  # fmt: skip
+    for k, text in sorted(out.items()):
+        group, rest = k.split("@", 1)
+        lines.append(f"\\@namedef{{res@expert@{group}@{rest}}}{{{text}}}")
+    lines.append("\\makeatother")
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {len(out)} macros to {target}")
+
+
+if __name__ == "__main__":
+    main()

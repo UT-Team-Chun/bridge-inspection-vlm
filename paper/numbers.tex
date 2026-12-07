@@ -1,0 +1,53 @@
+% Numbers and system ids shared by the English paper (main.tex) and its Japanese version
+% (../paper_oes2027_ja). A document that is not in this directory sets \numbersdir to the path of
+% this directory before \input-ing this file, so the generated macros are found from there.
+\providecommand{\numbersdir}{.}
+% ---------------------------------------------------------------------------
+% Numbers. Every result is \res{<split>}{<system>}{<key>}, generated from the progress report
+% (scripts/make_macros.py; keys are listed there). \resplit chooses the split of the whole paper:
+% the in-distribution test split since gate G4 (e79d642, 2026-10-21); val was used while the test
+% outputs were sealed. A development number is quoted explicitly as \res{val}{...}{...}.
+\input{\numbersdir/generated/results_test_id}
+\input{\numbersdir/generated/results_val}
+% The exploratory comparisons added after G4 (Makefile: postg4, fp8, seed), test-ID.
+\InputIfFileExists{\numbersdir/generated/postg4}{}{}
+\InputIfFileExists{\numbersdir/generated/fp8}{}{}
+\InputIfFileExists{\numbersdir/generated/seed}{}{}
+% The post-review analyses (pre-registration change log of 2026-12-02): \RV{<group>}{<key>}.
+\InputIfFileExists{\numbersdir/generated/review}{}{}
+% The expert rating study (cgm_ml.expert.analysis; scripts/make_expert_macros.py): \EX{<group>}{<key>}.
+\InputIfFileExists{\numbersdir/generated/expert}{}{}
+\newcommand{\resplit}{test_id}
+\newcommand{\splitname}{in-distribution test}
+\makeatletter
+\newcommand{\res}[3]{\@ifundefined{res@#1@#2@#3}%
+  {\textbf{\textcolor{red}{[??\detokenize{#2/#3}]}}}{\@nameuse{res@#1@#2@#3}}}
+\makeatother
+\newcommand{\R}[2]{\res{\resplit}{#1}{#2}}  % short form for the current split
+% The systems of the paper, by their ids in the progress config. RL is the last checkpoint
+% (pre-registration §3). HYP, H5 and H7 are the hypothesis reports (test split only).
+\newcommand{\ZS}{E1}       % zero-shot
+\newcommand{\GPT}{GPT}     % GPT-6.1 Sol, zero-shot through the API at its default effort
+\newcommand{\CM}{CLOSED}   % five closed models at effort high: ranges, and the best by type accuracy
+\newcommand{\SFT}{E7}      % supervised fine-tuning
+\newcommand{\DPO}{E11}     % SFT + DPO (offline)
+\newcommand{\RFT}{E12}     % SFT + rejection-sampling fine-tuning (offline)
+\newcommand{\RL}{E14-600}  % SFT + GRPO (online), 600 steps
+\newcommand{\hyp}[1]{\R{HYP}{#1}}  % a hypothesis decision, e.g. \hyp{H2@ratio}
+% The checks of the change log of 2026-10-24 (exploratory): RL against its own SFT on each base
+% model and the selection that keeps the type, e.g. \RM{G4-RL@fa_at_sur@pp}.
+\newcommand{\RM}[1]{\R{RLM}{#1}}
+% The exploratory comparisons added after G4 (test-ID): \PG{<system>}{<key>} for the post-G4 report
+% (KNN, E2-E4, OPUS-E2-pair, the board subsets, CAL, EFF, SAME), \FP for FP8, \SD for the second seed.
+\newcommand{\PG}[2]{\res{postg4}{#1}{#2}}
+\newcommand{\FP}[2]{\res{fp8}{#1}{#2}}
+\newcommand{\SD}[2]{\res{seed}{#1}{#2}}
+\newcommand{\RV}[2]{\res{review}{#1}{#2}}
+\newcommand{\EX}[2]{\res{expert}{#1}{#2}}
+% Draft markers: remove before submission (make check fails while any remain).
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\valonly}{\textsuperscript{\textcolor{blue}{val}}}
+
+% Fixed terminology
+\newcommand{\SUR}{\ensuremath{\mathrm{SUR}}}
+\newcommand{\FA}{\ensuremath{\mathrm{FA}}}

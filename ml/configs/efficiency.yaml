@@ -1,0 +1,93 @@
+# Compute and energy of training and inference (plan R-4 (j); added after G4, pre-registration change
+# log 2026-10-22, described only). Miyabi rows name jobs in the runs index (each job's gpu_1hz.csv,
+# summarised by infra/miyabi/collect_runs.py); onprem-k8s rows name the gpu_1hz.csv each GPU job writes
+# since 2026-10-22, collected with the job's outputs (infra/onprem-k8s/collect.sh). Hours include model
+# loading, as a deployment pays it. The test-ID runs are the ones whose outputs were scored (the
+# runs index's experiments: the attempt that wrote outputs.jsonl). The ids name the rows in the
+# papers' macros (EFF@<id>@<field>, docs/paper/paper_oes2027/scripts/make_macros.py --efficiency).
+#   cd ml && PYTHONPATH=src uv run python -m cgm_ml.eval.efficiency \
+#       --config configs/efficiency.yaml --out ../docs/research/measurements/oes2027_efficiency
+root: ../..
+index: docs/reproducibility/miyabi_runs_index.json
+inference:
+- id: e1-bf16
+  label: E1 zero-shot, BF16, greedy (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3561802]
+  photos: 16826
+- id: e7-bf16
+  label: E7 SFT, BF16, greedy (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3561697]
+  photos: 16826
+- id: e14-bf16
+  label: E14 RL, BF16, greedy (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3572835]
+  photos: 16826
+- id: e7-bf16-n8
+  label: E7 SFT, BF16, 8 samples (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3561698]
+  photos: 16826
+- id: e14-bf16-n8
+  label: E14 RL, BF16, 8 samples (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3572836]
+  photos: 16826
+- id: e2-bf16
+  label: E2 zero-shot + the manual's guide, BF16, greedy (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3669726]
+  photos: 16826
+- id: e3-bf16
+  label: E3 zero-shot + thinking (up to 2,048 tokens), BF16 (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3669728]
+  photos: 16826
+- id: e14-fp8-gh200
+  label: E14 RL, FP8 (Triton), greedy (test-ID)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3673275]
+  photos: 16826
+- id: e14-fp8-rtx
+  label: E14 RL, FP8 (Triton), greedy (test-ID)
+  gpu: RTX PRO 5000 (48 GB)
+  logs: [data/onprem-k8s/runs/cgm-infer-fp8-e14-tid-1343588000/out/gpu_1hz.csv]
+  photos: 16826
+- id: e7-fp8-rtx
+  label: E7 SFT, FP8 (Triton), greedy (test-ID)
+  gpu: RTX PRO 5000 (48 GB)
+  logs: [data/onprem-k8s/runs/cgm-infer-fp8-e7-tid-5721129000/out/gpu_1hz.csv]
+  photos: 16826
+- id: e1-fp8-rtx
+  label: E1 zero-shot, FP8 (Triton), greedy (test-ID)
+  gpu: RTX PRO 5000 (48 GB)
+  logs: [data/onprem-k8s/runs/cgm-infer-fp8-e1-tid-7019866000/out/gpu_1hz.csv]
+  photos: 16826
+- id: e14-fp8-rtx-n8
+  label: E14 RL, FP8 (Triton), 8 samples (test-ID)
+  gpu: RTX PRO 5000 (48 GB)
+  logs: [data/onprem-k8s/runs/cgm-infer-fp8-e14-tid-n8-8318558000/out/gpu_1hz.csv]
+  photos: 16826
+- id: e7-fp8-rtx-n8
+  label: E7 SFT, FP8 (Triton), 8 samples (test-ID)
+  gpu: RTX PRO 5000 (48 GB)
+  logs: [data/onprem-k8s/runs/cgm-infer-fp8-e7-tid-n8-8822561000/out/gpu_1hz.csv]
+  photos: 16826
+training:
+- id: sft-gh200
+  label: SFT by E7's recipe with seed 2 (E18), the whole run on GH200
+  gpu: GH200 (H100 96 GB)
+  jobs: [3669594]
+  steps: 1358
+- id: grpo-gh200
+  label: GRPO by E14's recipe with seed 2 (E18), the whole run on GH200 (two jobs)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3669597, 3669598]
+  steps: 600
+- id: e7-sft-gh200-part
+  label: E7 SFT, the part on GH200 (269 of 1,358 steps; the rest on Azure's H100 NVL)
+  gpu: GH200 (H100 96 GB)
+  jobs: [3517714]
+  steps: 269

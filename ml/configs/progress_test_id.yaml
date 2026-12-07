@@ -1,0 +1,140 @@
+# Generated from progress_val.yaml by infra/repro/make_test_configs.py; do not edit.
+# The same systems on test-ID: val outputs replaced by their sealed test outputs
+# (fetched after G4), val items by test-ID's, val-only systems dropped.
+title: OES 2027 progress (test-ID)
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/test_id/rows.jsonl
+  PMR: export/test_id/rows_pmr.jsonl
+groups:
+  pm: test-ID・写真＋部材（PM）
+  pmr: test-ID・前回の記録がある写真（PM と PMR を同じ写真で）
+baselines:
+  pm: E7
+  pmr: E7-PM-sub
+systems:
+- id: E0
+  label: E0 prior
+  outputs: eval/test-e0-prior-id/outputs.jsonl
+  group: pm
+- id: E1
+  label: E1 zero-shot
+  outputs: eval/test-e1p2-id/outputs.jsonl
+  group: pm
+- id: GPT
+  label: GPT-6.1 Sol zero-shot
+  outputs: eval/test_gpt-6.1-sol_id/outputs.jsonl
+  group: pm
+- id: GPT61-high
+  label: GPT-6.1 Sol high zero-shot
+  outputs: eval/test_gpt-6.1-sol-high_id/outputs.jsonl
+  group: pm
+- id: ASTRA
+  label: GPT-6 Astra high zero-shot
+  outputs: eval/test_gpt-6-astra-high_id/outputs.jsonl
+  group: pm
+- id: OPUS
+  label: Claude Opus 5.5 high zero-shot
+  outputs: eval/test_claude-opus-5-5-high_id/outputs.jsonl
+  group: pm
+- id: FABLE
+  label: Claude Fable 5.1 high zero-shot
+  outputs: eval/test_claude-fable-5-1-high_id/outputs.jsonl
+  group: pm
+- id: ARGON
+  label: Gemini 4 Argon high zero-shot
+  outputs: eval/test_gemini-4-argon-high_id/outputs.jsonl
+  group: pm
+- id: E7
+  label: E7 SFT
+  outputs: eval/test-e7p2-id/outputs.jsonl
+  samples: eval/test-e8-e7p2-id-n8/outputs.jsonl
+  k: 2
+  group: pm
+- id: E11
+  label: E11 DPO
+  outputs: eval/test-e11p2-id/outputs.jsonl
+  samples: eval/test-e8-e11p2-id-n8/outputs.jsonl
+  k: 1
+  group: pm
+- id: E12
+  label: E12 RFT
+  outputs: eval/test-e12p2-id/outputs.jsonl
+  samples: eval/test-e8-e12p2-id-n8/outputs.jsonl
+  k: 2
+  group: pm
+- id: E14-300
+  label: E14 RL step 300
+  outputs: eval/test-e14p2s300-id/outputs.jsonl
+  samples: eval/test-e8-e14p2s300-id-n8/outputs.jsonl
+  group: pm
+- id: E14-600
+  label: E14 RL step 600
+  outputs: eval/test-e14p2-id/outputs.jsonl
+  samples: eval/test-e8-e14p2-id-n8/outputs.jsonl
+  k: 1
+  group: pm
+- id: E15
+  label: E15 RL-A step 300
+  outputs: eval/test-e15-id/outputs.jsonl
+  samples: eval/test-e8-e15-id-n8/outputs.jsonl
+  group: pm
+- id: E7-PM-sub
+  label: E7 SFT, PM
+  outputs: eval/test-e7p2-id/outputs.jsonl
+  samples: eval/test-e8-e7p2-id-n8/outputs.jsonl
+  k: 2
+  restrict_to: PMR
+  group: pmr
+- id: E7-PMR
+  label: E7 SFT, PMR
+  setting: PMR
+  outputs: eval/test-e7p2-pmr-id/outputs.jsonl
+  samples: eval/test-e8-e7p2-pmr-id-n8/outputs.jsonl
+  k: 5
+  group: pmr
+- id: E14-600-PM-sub
+  label: E14 RL 600, PM
+  outputs: eval/test-e14p2-id/outputs.jsonl
+  samples: eval/test-e8-e14p2-id-n8/outputs.jsonl
+  k: 1
+  restrict_to: PMR
+  group: pmr
+- id: E14-600-PMR
+  label: E14 RL 600, PMR
+  setting: PMR
+  outputs: eval/test-e14p2-pmr-id/outputs.jsonl
+  samples: eval/test-e8-e14p2-pmr-id-n8/outputs.jsonl
+  k: 5
+  group: pmr
+figures:
+- name: progress
+  title: zero-shot → SFT → RL
+  x:
+  - E1
+  - E7
+  - E14-300
+  - E14-600
+  references:
+  - GPT
+  - OPUS
+  - E11
+  - E12
+- name: progress_rl
+  title: SFT → RL steps (zoom)
+  x:
+  - E7
+  - E14-300
+  - E14-600
+  references:
+  - E11
+  - E12
+curves:
+- E7
+- E11
+- E12
+- E14-300
+- E14-600
+- E15

@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -q debug-g
+#PBS -l select=1
+#PBS -l walltime=00:15:00
+#PBS -W group_list=<PROJECT_GROUP>
+#PBS -N cgm-parity
+#PBS -j oe
+#PBS -o logs/
+# Prompt parity without a batch run (cgm_ml.infer.prompt_parity --hf N): the first N inference
+# prompts, rendered as cgm_ml.infer.batch renders them and tokenized by the HF processor, against
+# ms-swift's training sequences. A job, not a login node (heavy imports there were followed by the
+# loss of the connection, 2026-10-15). Variables: MODEL, MODEL_TYPE, TEMPLATE, ITEMS (rows), N (8).
+#   qsub -v MODEL=runs/e7-azure/merged,MODEL_TYPE=qwen3_5,TEMPLATE=qwen3_8,ITEMS=data/inspection_vlm/v1/val/rows.jsonl \
+#     repo/infra/miyabi/pbs/parity.pbs
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+RUN=$PWD/runs/${PBS_JOBID%%.*}_${PBS_JOBNAME}; mkdir -p "$RUN"
+git -C repo rev-parse HEAD > "$RUN/commit.txt"
+export WT=$PWD/repo
+source "$WT/infra/miyabi/env/env_g.sh"
+: "${MODEL:?set MODEL}" "${MODEL_TYPE:?set MODEL_TYPE}" "${TEMPLATE:?set TEMPLATE}" "${ITEMS:?set ITEMS}"
+cgm_provenance "$RUN" "" MODEL,MODEL_TYPE,TEMPLATE,ITEMS,N --input model="$MODEL" --input items="$ITEMS" \
+  || { echo "exit=6 phase=refused (no provenance)" | tee "$RUN/summary.txt"; exit 6; }
+status=0
+python -m cgm_ml.infer.prompt_parity --model "$MODEL" --model-type "$MODEL_TYPE" --template "$TEMPLATE" \
+  --items "$ITEMS" --hf "${N:-8}" > "$RUN/prompt_parity.txt" 2>&1 || status=$?
+echo "exit=$status $(tail -1 "$RUN/prompt_parity.txt")" | tee "$RUN/summary.txt"
+exit "$status"

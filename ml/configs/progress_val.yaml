@@ -1,0 +1,73 @@
+# Systems compared on val for the progress report (python -m cgm_ml.eval.progress).
+# Add a line when a run lands (e.g. E14 at steps 400-600); give `k:` from calib once it is chosen.
+# Val and calib only: the test outputs stay sealed until G4 (pre-registration §7).
+title: "OES 2027 progress on val"
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/val/rows.jsonl
+  PMR: export/val/rows_pmr.jsonl
+groups:
+  pm: "val・写真＋部材（PM）"
+  pmr: "val・前回の記録がある写真（PM と PMR を同じ写真で）"
+# Paired differences on the same photos are taken against this system's greedy answers.
+baselines:
+  pm: E7
+  pmr: E7-PM-sub
+systems:
+  # Corrected prompt (p2, 0664741) for every open model: the evaluation prompt now matches the
+  # training sequence token for token (pre-registration change log, 2026-10-15). k from calib (p2).
+  - {id: E0, label: "E0 prior", outputs: eval/e0_prior_val/outputs.jsonl, group: pm}
+  - {id: E1, label: "E1 zero-shot", outputs: eval/e1p2_stepfinal_val/outputs.jsonl, group: pm}
+  - {id: GPT, label: "GPT-6.1 Sol zero-shot", outputs: eval/gpt-6.1-sol_val/outputs.jsonl, group: pm}
+  - {id: GPT56, label: "GPT-5.6-sol zero-shot", outputs: eval/gpt-5.6-sol_val/outputs.jsonl, group: pm}
+  # the closed models at reasoning effort high (2026-10-21, docs/research/2026-10-21_oes2027_closed_models.md)
+  - {id: GPT61-high, label: "GPT-6.1 Sol high zero-shot", outputs: eval/gpt-6.1-sol-high_val/outputs.jsonl, group: pm}
+  - {id: ASTRA, label: "GPT-6 Astra high zero-shot", outputs: eval/gpt-6-astra-high_val/outputs.jsonl, group: pm}
+  - {id: OPUS, label: "Claude Opus 5.5 high zero-shot", outputs: eval/claude-opus-5-5-high_val/outputs.jsonl, group: pm}
+  - {id: FABLE, label: "Claude Fable 5.1 high zero-shot", outputs: eval/claude-fable-5-1-high_val/outputs.jsonl, group: pm}
+  - {id: ARGON, label: "Gemini 4 Argon high zero-shot", outputs: eval/gemini-4-argon-high_val/outputs.jsonl, group: pm}
+  - {id: E6, label: "E6 SFT pilot", outputs: eval/e6p2_stepfinal_val/outputs.jsonl, group: pm}
+  - {id: E7, label: "E7 SFT", outputs: eval/e7p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e7p2sfinal_val_n8/outputs.jsonl, k: 2, group: pm}
+  - {id: E11, label: "E11 DPO", outputs: eval/e11p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e11p2sfinal_val_n8/outputs.jsonl, k: 1, group: pm}
+  - {id: E12, label: "E12 RFT", outputs: eval/e12p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e12p2sfinal_val_n8/outputs.jsonl, k: 2, group: pm}
+  - {id: E14-100, label: "E14 RL step 100", outputs: eval/e14p2_step100_val/outputs.jsonl, group: pm}
+  - {id: E14-150, label: "E14 RL step 150", outputs: eval/e14p2_step150_val/outputs.jsonl,
+     samples: eval/e8_e14p2s150_val_n8/outputs.jsonl, group: pm}
+  - {id: E14-200, label: "E14 RL step 200", outputs: eval/e14p2_step200_val/outputs.jsonl, group: pm}
+  - {id: E14-300, label: "E14 RL step 300", outputs: eval/e14p2_step300_val/outputs.jsonl,
+     samples: eval/e8_e14p2s300_val_n8/outputs.jsonl, group: pm}
+  - {id: E14-600, label: "E14 RL step 600", outputs: eval/e14p2_step600_val/outputs.jsonl,
+     samples: eval/e8_e14p2s600_val_n8/outputs.jsonl, k: 1, group: pm}
+  - {id: E15, label: "E15 RL-A step 300", outputs: eval/e15_step300_val/outputs.jsonl,
+     samples: eval/e8_e15s300_val_n8/outputs.jsonl, group: pm}  # H4; no calib run, k on val
+  - {id: E7-PM-sub, label: "E7 SFT, PM", outputs: eval/e7p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e7p2sfinal_val_n8/outputs.jsonl, k: 2, restrict_to: PMR, group: pmr}
+  - {id: E7-PMR, label: "E7 SFT, PMR", setting: PMR, outputs: eval/e7p2_stepfinal_pmr_val/outputs.jsonl,
+     samples: eval/e8_e7p2sfinal_pmr_val_n8/outputs.jsonl, k: 5, group: pmr}
+  - {id: E14-600-PM-sub, label: "E14 RL 600, PM", outputs: eval/e14p2_step600_val/outputs.jsonl,
+     samples: eval/e8_e14p2s600_val_n8/outputs.jsonl, k: 1, restrict_to: PMR, group: pmr}
+  - {id: E14-600-PMR, label: "E14 RL 600, PMR", setting: PMR,
+     outputs: eval/e14p2_step600_pmr_val/outputs.jsonl,
+     samples: eval/e8_e14p2s600_pmr_val_n8/outputs.jsonl, k: 5, group: pmr}
+  - {id: E14-150-PM-sub, label: "E14 RL 150, PM", outputs: eval/e14p2_step150_val/outputs.jsonl,
+     samples: eval/e8_e14p2s150_val_n8/outputs.jsonl, restrict_to: PMR, group: pmr}
+  - {id: E14-150-PMR, label: "E14 RL 150, PMR", setting: PMR,
+     outputs: eval/e14p2_step150_pmr_val/outputs.jsonl,
+     samples: eval/e8_e14p2s150_pmr_val_n8/outputs.jsonl, group: pmr}
+# One PNG per figure: metrics along `x`, `references` as horizontal lines. Then the curves in
+# selection_curves.png.
+figures:
+  - name: progress
+    title: "zero-shot → SFT → RL"
+    x: [E1, E6, E7, E14-100, E14-150, E14-200, E14-300, E14-600]
+    references: [GPT, OPUS, E11, E12]
+  - name: progress_rl
+    title: "SFT → RL steps (zoom)"
+    x: [E7, E14-100, E14-150, E14-200, E14-300, E14-600]
+    references: [E11, E12]
+curves: [E7, E11, E12, E14-300, E14-600, E15]

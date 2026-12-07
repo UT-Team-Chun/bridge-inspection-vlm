@@ -1,0 +1,18 @@
+# H7 on val as a dry run of the test analysis (python -m cgm_ml.eval.conformal; the procedure is in
+# the module's docstring and the pre-registration's change log): threshold on calib, report on val.
+# conformal_test.yaml differs only in the evaluation paths (the sealed test outputs, after G4).
+#   cd ml && PYTHONPATH=src:../alg uv run python -m cgm_ml.eval.conformal \
+#       --config configs/conformal_val.yaml --out ../docs/research/measurements/oes2027_conformal/val
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.005
+n_boot: 10000
+items: {calib: export/calib/rows.jsonl, eval: export/val/rows.jsonl}
+systems:
+  E7:
+    calib: {greedy: eval/e7p2_stepfinal_calib/outputs.jsonl, samples: eval/e8_e7p2sfinal_calib_n8/outputs.jsonl}
+    eval: {greedy: eval/e7p2_stepfinal_val/outputs.jsonl, samples: eval/e8_e7p2sfinal_val_n8/outputs.jsonl}
+    k: eval/e8_e7p2sfinal_calib_n8/select_v2/operating_point.json
+  E14:
+    calib: {greedy: eval/e14p2_step600_calib/outputs.jsonl, samples: eval/e8_e14p2s600_calib_n8/outputs.jsonl}
+    eval: {greedy: eval/e14p2_step600_val/outputs.jsonl, samples: eval/e8_e14p2s600_val_n8/outputs.jsonl}
+    k: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json

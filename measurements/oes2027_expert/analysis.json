@@ -1,0 +1,911 @@
+{
+ "title": "専門家評価（eval-core、test-ID）：分析",
+ "provenance": "2026-12-07 13:01 に `python -m cgm_ml.expert.analysis`（鍵 `key.jsonl`、B = 10,000、seed 0）で作成。",
+ "workbooks": {
+  "returned": [
+   "R1_01",
+   "R1_02",
+   "R1_03",
+   "R2_01",
+   "R2_02",
+   "R2_03",
+   "R3_01",
+   "R3_02",
+   "R3_03",
+   "R4_01",
+   "R4_02",
+   "R4_03"
+  ],
+  "missing": []
+ },
+ "pair_order": [
+  [
+   "E7",
+   "E14"
+  ],
+  [
+   "E1",
+   "E7"
+  ],
+  [
+   "E7",
+   "inspector"
+  ]
+ ],
+ "identical_left_out": {
+  "E7 vs E14": {
+   "both": 2552,
+   "identical": 1904
+  },
+  "E1 vs E7": {
+   "both": 2550,
+   "identical": 0
+  },
+  "E7 vs inspector": {
+   "both": 2552,
+   "identical": 1079
+  }
+ },
+ "rows": {
+  "returned": 268,
+  "by_kind": {
+   "attention": 12,
+   "duplicate": 16,
+   "main": 200,
+   "overlap": 40
+  },
+  "complete": 266,
+  "unanswered": 1
+ },
+ "pairs": {
+  "E7 vs E14": {
+   "first": "E7",
+   "second": "E14",
+   "items": 67,
+   "judgments": 79,
+   "unanswered": 1,
+   "wins": {
+    "E7": 30,
+    "E14": 24
+   },
+   "ties": 25,
+   "second_win_rate": {
+    "estimate": 0.4444444444444444,
+    "low": 0.3076923076923077,
+    "high": 0.5862068965517241
+   }
+  },
+  "E1 vs E7": {
+   "first": "E1",
+   "second": "E7",
+   "items": 67,
+   "judgments": 81,
+   "unanswered": 0,
+   "wins": {
+    "E1": 4,
+    "E7": 58
+   },
+   "ties": 19,
+   "second_win_rate": {
+    "estimate": 0.9354838709677419,
+    "low": 0.8666666666666667,
+    "high": 0.9848484848484849
+   }
+  },
+  "E7 vs inspector": {
+   "first": "E7",
+   "second": "inspector",
+   "items": 66,
+   "judgments": 79,
+   "unanswered": 0,
+   "wins": {
+    "E7": 21,
+    "inspector": 23
+   },
+   "ties": 35,
+   "second_win_rate": {
+    "estimate": 0.5227272727272727,
+    "low": 0.36363636363636365,
+    "high": 0.6862745098039216
+   }
+  }
+ },
+ "bradley_terry": {
+  "strengths": {
+   "E7": {
+    "estimate": 0.3214636542300152,
+    "low": 0.26852564344938745,
+    "high": 0.37453166830058215
+   },
+   "E14": {
+    "estimate": 0.27608055013966687,
+    "low": 0.19760714247575029,
+    "high": 0.36600950082402045
+   },
+   "E1": {
+    "estimate": 0.06429273084673863,
+    "low": 0.03773028492475574,
+    "high": 0.09602649443288276
+   },
+   "inspector": {
+    "estimate": 0.33816306478357916,
+    "low": 0.25541858452289823,
+    "high": 0.4315935531571148
+   }
+  },
+  "order": [
+   "inspector",
+   "E7",
+   "E14",
+   "E1"
+  ],
+  "judgments": 239
+ },
+ "raters": {
+  "inter": {
+   "items": 40,
+   "preference": {
+    "alpha_nominal": 0.4750830564784053,
+    "agreement": 0.65,
+    "by_pair": {
+     "E7 vs E14": {
+      "items": 13,
+      "alpha_nominal": 0.295774647887324
+     },
+     "E1 vs E7": {
+      "items": 14,
+      "alpha_nominal": 0.47058823529411764
+     },
+     "E7 vs inspector": {
+      "items": 13,
+      "alpha_nominal": 0.4019138755980861
+     }
+    }
+   },
+   "usability": {
+    "units": 80,
+    "alpha_ordinal": 0.596077806122449
+   }
+  },
+  "intra": {
+   "pairs": 16,
+   "same_preference": 0.875,
+   "same_usability": 0.8125,
+   "by_rater": {
+    "R1": {
+     "pairs": 4,
+     "same_preference": 1.0,
+     "same_usability": 0.75
+    },
+    "R2": {
+     "pairs": 4,
+     "same_preference": 0.75,
+     "same_usability": 0.75
+    },
+    "R3": {
+     "pairs": 4,
+     "same_preference": 1.0,
+     "same_usability": 0.75
+    },
+    "R4": {
+     "pairs": 4,
+     "same_preference": 0.75,
+     "same_usability": 1.0
+    }
+   }
+  },
+  "attention": {
+   "rows": 12,
+   "answered": 12,
+   "passed": 12,
+   "pass_rate": 1.0,
+   "by_rater": {
+    "R1": {
+     "rows": 3,
+     "answered": 3,
+     "passed": 3,
+     "pass_rate": 1.0
+    },
+    "R2": {
+     "rows": 3,
+     "answered": 3,
+     "passed": 3,
+     "pass_rate": 1.0
+    },
+    "R3": {
+     "rows": 3,
+     "answered": 3,
+     "passed": 3,
+     "pass_rate": 1.0
+    },
+    "R4": {
+     "rows": 3,
+     "answered": 3,
+     "passed": 3,
+     "pass_rate": 1.0
+    }
+   }
+  }
+ },
+ "usability": {
+  "E7": {
+   "rated": 239,
+   "counts": {
+    "accept": 128,
+    "revise": 75,
+    "reject": 36
+   },
+   "shares": {
+    "accept": 0.5355648535564853,
+    "revise": 0.3138075313807531,
+    "reject": 0.1506276150627615
+   },
+   "problems": [
+    {
+     "tag": "wrong_damage_type",
+     "label": "損傷の種類",
+     "n": 30
+    },
+    {
+     "tag": "wrong_severity",
+     "label": "程度",
+     "n": 28
+    },
+    {
+     "tag": "missing_quantity",
+     "label": "数量・寸法の記載なし",
+     "n": 27
+    },
+    {
+     "tag": "non_standard_term",
+     "label": "用語・表現",
+     "n": 21
+    },
+    {
+     "tag": "wrong_component",
+     "label": "部材",
+     "n": 11
+    },
+    {
+     "tag": "missing_location",
+     "label": "位置の記載なし",
+     "n": 4
+    },
+    {
+     "tag": "missing_damage",
+     "label": "見落とし",
+     "n": 4
+    },
+    {
+     "tag": "other",
+     "label": "その他",
+     "n": 3
+    },
+    {
+     "tag": "hallucinated_damage",
+     "label": "写真に無い損傷",
+     "n": 2
+    }
+   ]
+  },
+  "E14": {
+   "rated": 78,
+   "counts": {
+    "accept": 25,
+    "revise": 32,
+    "reject": 21
+   },
+   "shares": {
+    "accept": 0.32051282051282054,
+    "revise": 0.41025641025641024,
+    "reject": 0.2692307692307692
+   },
+   "problems": [
+    {
+     "tag": "wrong_damage_type",
+     "label": "損傷の種類",
+     "n": 17
+    },
+    {
+     "tag": "wrong_severity",
+     "label": "程度",
+     "n": 12
+    },
+    {
+     "tag": "wrong_component",
+     "label": "部材",
+     "n": 6
+    },
+    {
+     "tag": "missing_quantity",
+     "label": "数量・寸法の記載なし",
+     "n": 6
+    },
+    {
+     "tag": "non_standard_term",
+     "label": "用語・表現",
+     "n": 6
+    },
+    {
+     "tag": "hallucinated_damage",
+     "label": "写真に無い損傷",
+     "n": 6
+    },
+    {
+     "tag": "missing_location",
+     "label": "位置の記載なし",
+     "n": 2
+    },
+    {
+     "tag": "other",
+     "label": "その他",
+     "n": 1
+    }
+   ]
+  },
+  "E1": {
+   "rated": 81,
+   "counts": {
+    "accept": 4,
+    "revise": 32,
+    "reject": 45
+   },
+   "shares": {
+    "accept": 0.04938271604938271,
+    "revise": 0.3950617283950617,
+    "reject": 0.5555555555555556
+   },
+   "problems": [
+    {
+     "tag": "wrong_damage_type",
+     "label": "損傷の種類",
+     "n": 37
+    },
+    {
+     "tag": "wrong_severity",
+     "label": "程度",
+     "n": 20
+    },
+    {
+     "tag": "non_standard_term",
+     "label": "用語・表現",
+     "n": 11
+    },
+    {
+     "tag": "hallucinated_damage",
+     "label": "写真に無い損傷",
+     "n": 2
+    },
+    {
+     "tag": "other",
+     "label": "その他",
+     "n": 2
+    },
+    {
+     "tag": "missing_damage",
+     "label": "見落とし",
+     "n": 1
+    },
+    {
+     "tag": "wrong_component",
+     "label": "部材",
+     "n": 1
+    }
+   ]
+  },
+  "inspector": {
+   "rated": 79,
+   "counts": {
+    "accept": 42,
+    "revise": 27,
+    "reject": 10
+   },
+   "shares": {
+    "accept": 0.5316455696202531,
+    "revise": 0.34177215189873417,
+    "reject": 0.12658227848101267
+   },
+   "problems": [
+    {
+     "tag": "wrong_severity",
+     "label": "程度",
+     "n": 11
+    },
+    {
+     "tag": "non_standard_term",
+     "label": "用語・表現",
+     "n": 10
+    },
+    {
+     "tag": "wrong_damage_type",
+     "label": "損傷の種類",
+     "n": 8
+    },
+    {
+     "tag": "missing_quantity",
+     "label": "数量・寸法の記載なし",
+     "n": 5
+    },
+    {
+     "tag": "hallucinated_damage",
+     "label": "写真に無い損傷",
+     "n": 5
+    },
+    {
+     "tag": "wrong_component",
+     "label": "部材",
+     "n": 2
+    },
+    {
+     "tag": "missing_location",
+     "label": "位置の記載なし",
+     "n": 2
+    },
+    {
+     "tag": "other",
+     "label": "その他",
+     "n": 2
+    }
+   ]
+  }
+ },
+ "comments": [],
+ "sensitivity": {
+  "without_R1": {
+   "rater": "R1",
+   "left_out": 67,
+   "pairs": {
+    "E7 vs E14": {
+     "first": "E7",
+     "second": "E14",
+     "items": 53,
+     "judgments": 58,
+     "unanswered": 1,
+     "wins": {
+      "E7": 19,
+      "E14": 17
+     },
+     "ties": 22,
+     "second_win_rate": {
+      "estimate": 0.4722222222222222,
+      "low": 0.3076923076923077,
+      "high": 0.6410256410256411
+     }
+    },
+    "E1 vs E7": {
+     "first": "E1",
+     "second": "E7",
+     "items": 54,
+     "judgments": 61,
+     "unanswered": 0,
+     "wins": {
+      "E1": 2,
+      "E7": 47
+     },
+     "ties": 12,
+     "second_win_rate": {
+      "estimate": 0.9591836734693877,
+      "low": 0.8936170212765957,
+      "high": 1.0
+     }
+    },
+    "E7 vs inspector": {
+     "first": "E7",
+     "second": "inspector",
+     "items": 53,
+     "judgments": 60,
+     "unanswered": 0,
+     "wins": {
+      "E7": 16,
+      "inspector": 13
+     },
+     "ties": 31,
+     "second_win_rate": {
+      "estimate": 0.4482758620689655,
+      "low": 0.26666666666666666,
+      "high": 0.6296296296296297
+     }
+    }
+   },
+   "bradley_terry": {
+    "strengths": {
+     "E7": {
+      "estimate": 0.334555729231551,
+      "low": 0.2762727633115674,
+      "high": 0.39109560799811366
+     },
+     "E14": {
+      "estimate": 0.3122520138766268,
+      "low": 0.22300829837921005,
+      "high": 0.4138143425959348
+     },
+     "E1": {
+      "estimate": 0.050498977997343944,
+      "low": 0.025706630698809876,
+      "high": 0.0823195034032188
+     },
+     "inspector": {
+      "estimate": 0.3026932788944784,
+      "low": 0.22178631503479193,
+      "high": 0.3912044024404328
+     }
+    },
+    "order": [
+     "E7",
+     "E14",
+     "inspector",
+     "E1"
+    ],
+    "judgments": 179
+   },
+   "kendall": {
+    "type_accuracy": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.8063710923570665,
+      "E14": 0.8033995007726138,
+      "E1": 0.4057411149411625
+     },
+     "higher_is_better": true,
+     "tau": 1.0,
+     "replicates": {
+      "estimate": 1.0,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.6322
+    },
+    "type_macro_f1": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.6801131955664935,
+      "E14": 0.6362914081360803,
+      "E1": 0.24712010001058657
+     },
+     "higher_is_better": true,
+     "tau": 1.0,
+     "replicates": {
+      "estimate": 1.0,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.6322
+    },
+    "degree_qwk": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.7327045090158346,
+      "E14": 0.7485386889791807,
+      "E1": 0.18758406488053037
+     },
+     "higher_is_better": true,
+     "tau": 0.3333333333333333,
+     "replicates": {
+      "estimate": 0.3333333333333333,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.3551
+    },
+    "severe_undercall_rate": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.26294320677753374,
+      "E14": 0.12613743332287417,
+      "E1": 0.9017885158456228
+     },
+     "higher_is_better": false,
+     "tau": 0.3333333333333333,
+     "replicates": {
+      "estimate": 0.3333333333333333,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.3551
+    }
+   }
+  },
+  "without_familiar": {
+   "marked": 0,
+   "by_bridge": true,
+   "left_out": 0,
+   "pairs": {
+    "E7 vs E14": {
+     "first": "E7",
+     "second": "E14",
+     "items": 67,
+     "judgments": 79,
+     "unanswered": 1,
+     "wins": {
+      "E7": 30,
+      "E14": 24
+     },
+     "ties": 25,
+     "second_win_rate": {
+      "estimate": 0.4444444444444444,
+      "low": 0.3076923076923077,
+      "high": 0.5862068965517241
+     }
+    },
+    "E1 vs E7": {
+     "first": "E1",
+     "second": "E7",
+     "items": 67,
+     "judgments": 81,
+     "unanswered": 0,
+     "wins": {
+      "E1": 4,
+      "E7": 58
+     },
+     "ties": 19,
+     "second_win_rate": {
+      "estimate": 0.9354838709677419,
+      "low": 0.8666666666666667,
+      "high": 0.9848484848484849
+     }
+    },
+    "E7 vs inspector": {
+     "first": "E7",
+     "second": "inspector",
+     "items": 66,
+     "judgments": 79,
+     "unanswered": 0,
+     "wins": {
+      "E7": 21,
+      "inspector": 23
+     },
+     "ties": 35,
+     "second_win_rate": {
+      "estimate": 0.5227272727272727,
+      "low": 0.36363636363636365,
+      "high": 0.6862745098039216
+     }
+    }
+   },
+   "bradley_terry": {
+    "strengths": {
+     "E7": {
+      "estimate": 0.3214636542300152,
+      "low": 0.26852564344938745,
+      "high": 0.37453166830058215
+     },
+     "E14": {
+      "estimate": 0.27608055013966687,
+      "low": 0.19760714247575029,
+      "high": 0.36600950082402045
+     },
+     "E1": {
+      "estimate": 0.06429273084673863,
+      "low": 0.03773028492475574,
+      "high": 0.09602649443288276
+     },
+     "inspector": {
+      "estimate": 0.33816306478357916,
+      "low": 0.25541858452289823,
+      "high": 0.4315935531571148
+     }
+    },
+    "order": [
+     "inspector",
+     "E7",
+     "E14",
+     "E1"
+    ],
+    "judgments": 239
+   },
+   "kendall": {
+    "type_accuracy": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.8063710923570665,
+      "E14": 0.8033995007726138,
+      "E1": 0.4057411149411625
+     },
+     "higher_is_better": true,
+     "tau": 1.0,
+     "replicates": {
+      "estimate": 1.0,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.7659
+    },
+    "type_macro_f1": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.6801131955664935,
+      "E14": 0.6362914081360803,
+      "E1": 0.24712010001058657
+     },
+     "higher_is_better": true,
+     "tau": 1.0,
+     "replicates": {
+      "estimate": 1.0,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.7659
+    },
+    "degree_qwk": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.7327045090158346,
+      "E14": 0.7485386889791807,
+      "E1": 0.18758406488053037
+     },
+     "higher_is_better": true,
+     "tau": 0.3333333333333333,
+     "replicates": {
+      "estimate": 0.3333333333333333,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.2326
+    },
+    "severe_undercall_rate": {
+     "systems": [
+      "E7",
+      "E14",
+      "E1"
+     ],
+     "values": {
+      "E7": 0.26294320677753374,
+      "E14": 0.12613743332287417,
+      "E1": 0.9017885158456228
+     },
+     "higher_is_better": false,
+     "tau": 0.3333333333333333,
+     "replicates": {
+      "estimate": 0.3333333333333333,
+      "low": 0.3333333333333333,
+      "high": 1.0
+     },
+     "share_tau_1": 0.2326
+    }
+   }
+  }
+ },
+ "automatic": {
+  "kendall": {
+   "type_accuracy": {
+    "systems": [
+     "E7",
+     "E14",
+     "E1"
+    ],
+    "values": {
+     "E7": 0.8063710923570665,
+     "E14": 0.8033995007726138,
+     "E1": 0.4057411149411625
+    },
+    "higher_is_better": true,
+    "tau": 1.0,
+    "replicates": {
+     "estimate": 1.0,
+     "low": 0.3333333333333333,
+     "high": 1.0
+    },
+    "share_tau_1": 0.7659
+   },
+   "type_macro_f1": {
+    "systems": [
+     "E7",
+     "E14",
+     "E1"
+    ],
+    "values": {
+     "E7": 0.6801131955664935,
+     "E14": 0.6362914081360803,
+     "E1": 0.24712010001058657
+    },
+    "higher_is_better": true,
+    "tau": 1.0,
+    "replicates": {
+     "estimate": 1.0,
+     "low": 0.3333333333333333,
+     "high": 1.0
+    },
+    "share_tau_1": 0.7659
+   },
+   "degree_qwk": {
+    "systems": [
+     "E7",
+     "E14",
+     "E1"
+    ],
+    "values": {
+     "E7": 0.7327045090158346,
+     "E14": 0.7485386889791807,
+     "E1": 0.18758406488053037
+    },
+    "higher_is_better": true,
+    "tau": 0.3333333333333333,
+    "replicates": {
+     "estimate": 0.3333333333333333,
+     "low": 0.3333333333333333,
+     "high": 1.0
+    },
+    "share_tau_1": 0.2326
+   },
+   "severe_undercall_rate": {
+    "systems": [
+     "E7",
+     "E14",
+     "E1"
+    ],
+    "values": {
+     "E7": 0.26294320677753374,
+     "E14": 0.12613743332287417,
+     "E1": 0.9017885158456228
+    },
+    "higher_is_better": false,
+    "tau": 0.3333333333333333,
+    "replicates": {
+     "estimate": 0.3333333333333333,
+     "low": 0.3333333333333333,
+     "high": 1.0
+    },
+    "share_tau_1": 0.2326
+   }
+  },
+  "judge": {
+   "judgments": 79,
+   "kappa": 0.28234716425239376,
+   "agreement": 0.5316455696202531,
+   "table": {
+    "first": {
+     "first": 26,
+     "second": 4,
+     "tie": 0
+    },
+    "second": {
+     "first": 10,
+     "second": 14,
+     "tie": 0
+    },
+    "tie": {
+     "first": 9,
+     "second": 14,
+     "tie": 2
+    }
+   },
+   "by_pair": {
+    "E7 vs E14": {
+     "judgments": 79,
+     "kappa": 0.28234716425239376,
+     "agreement": 0.5316455696202531
+    }
+   }
+  }
+ },
+ "comments_count": 169,
+ "comments_note": "Free-text comments are kept in gitignored data/derived/inspection_vlm/v1/expert/study/analysis/ per rater confidentiality."
+}

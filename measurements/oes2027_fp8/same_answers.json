@@ -1,0 +1,46 @@
+{
+ "pairs": {
+  "e14-quant": {
+   "label": "E14, GH200, BF16 vs FP8",
+   "photos": 16826,
+   "identical_text": 0.9329014620230596,
+   "identical_label": 0.9640437418281231
+  },
+  "e14-gpu": {
+   "label": "E14, FP8, GH200 vs RTX PRO 5000",
+   "photos": 16826,
+   "identical_text": 0.9434208962320219,
+   "identical_label": 0.9685605610364911
+  },
+  "e14-deploy": {
+   "label": "E14, BF16 on GH200 vs FP8 on RTX PRO 5000",
+   "photos": 16826,
+   "identical_text": 0.9326043028646143,
+   "identical_label": 0.9633305598478545
+  },
+  "e7-deploy": {
+   "label": "E7, BF16 on GH200 vs FP8 on RTX PRO 5000",
+   "photos": 16826,
+   "identical_text": 0.9306430524188756,
+   "identical_label": 0.9589920361345536
+  },
+  "e1-deploy": {
+   "label": "E1, BF16 on GH200 vs FP8 on RTX PRO 5000",
+   "photos": 16826,
+   "identical_text": 0.21258766195174136,
+   "identical_label": 0.7102103886841793
+  },
+  "e7-seed": {
+   "label": "E7, seed 1 vs seed 2 (BF16, GH200)",
+   "photos": 16826,
+   "identical_text": 0.7992987043860692,
+   "identical_label": 0.8794722453346012
+  },
+  "e14-seed": {
+   "label": "E14, seed 1 vs seed 2 (BF16, GH200)",
+   "photos": 16826,
+   "identical_text": 0.9467490788066089,
+   "identical_label": 0.9645786283133246
+  }
+ }
+}

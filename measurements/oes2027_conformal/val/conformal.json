@@ -1,0 +1,241 @@
+{
+ "alpha": 0.005,
+ "main": {
+  "calib": {
+   "E7": {
+    "k": 2,
+    "threshold": 1.0,
+    "calib_accepted_share": 0.3902044120623356
+   },
+   "E14": {
+    "k": 1,
+    "threshold": 2.0,
+    "calib_accepted_share": 0.0
+   }
+  },
+  "evaluation": {
+   "E7": {
+    "threshold": 1.0,
+    "accepted_share": {
+     "estimate": 0.3920279432915554,
+     "low": 0.31344789656079397,
+     "high": 0.45959263927356764
+    },
+    "accepted_severe_miss_risk": {
+     "estimate": 0.004109307581672488,
+     "low": 0.0009775136943840947,
+     "high": 0.0091675128493201
+    }
+   },
+   "E14": {
+    "threshold": 2.0,
+    "accepted_share": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    },
+    "accepted_severe_miss_risk": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    }
+   },
+   "E14_minus_E7_accepted_share": {
+    "estimate": -0.3920279432915554,
+    "low": -0.4595926392735677,
+    "high": -0.31344789656079397
+   }
+  }
+ },
+ "by_alpha": {
+  "0.0025": {
+   "calib": {
+    "E7": {
+     "k": 2,
+     "threshold": 2.0,
+     "calib_accepted_share": 0.0
+    },
+    "E14": {
+     "k": 1,
+     "threshold": 2.0,
+     "calib_accepted_share": 0.0
+    }
+   },
+   "evaluation": {
+    "E7": {
+     "threshold": 2.0,
+     "accepted_share": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     }
+    },
+    "E14": {
+     "threshold": 2.0,
+     "accepted_share": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     }
+    },
+    "E14_minus_E7_accepted_share": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    }
+   }
+  },
+  "0.005": {
+   "calib": {
+    "E7": {
+     "k": 2,
+     "threshold": 1.0,
+     "calib_accepted_share": 0.3902044120623356
+    },
+    "E14": {
+     "k": 1,
+     "threshold": 2.0,
+     "calib_accepted_share": 0.0
+    }
+   },
+   "evaluation": {
+    "E7": {
+     "threshold": 1.0,
+     "accepted_share": {
+      "estimate": 0.3920279432915554,
+      "low": 0.31344789656079397,
+      "high": 0.45959263927356764
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.004109307581672488,
+      "low": 0.0009775136943840947,
+      "high": 0.0091675128493201
+     }
+    },
+    "E14": {
+     "threshold": 2.0,
+     "accepted_share": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     }
+    },
+    "E14_minus_E7_accepted_share": {
+     "estimate": -0.3920279432915554,
+     "low": -0.4595926392735677,
+     "high": -0.31344789656079397
+    }
+   }
+  },
+  "0.01": {
+   "calib": {
+    "E7": {
+     "k": 2,
+     "threshold": 1.0,
+     "calib_accepted_share": 0.3902044120623356
+    },
+    "E14": {
+     "k": 1,
+     "threshold": 0.875,
+     "calib_accepted_share": 0.6682857721109087
+    }
+   },
+   "evaluation": {
+    "E7": {
+     "threshold": 1.0,
+     "accepted_share": {
+      "estimate": 0.3920279432915554,
+      "low": 0.31344789656079397,
+      "high": 0.45959263927356764
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.004109307581672488,
+      "low": 0.0009775136943840947,
+      "high": 0.0091675128493201
+     }
+    },
+    "E14": {
+     "threshold": 0.875,
+     "accepted_share": {
+      "estimate": 0.6640641051982741,
+      "low": 0.5952928065600568,
+      "high": 0.7199517001783425
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.008835011300595849,
+      "low": 0.004789484517138062,
+      "high": 0.014739411893789772
+     }
+    },
+    "E14_minus_E7_accepted_share": {
+     "estimate": 0.2720361619067187,
+     "low": 0.24893007165760325,
+     "high": 0.3052752282053369
+    }
+   }
+  },
+  "0.02": {
+   "calib": {
+    "E7": {
+     "k": 2,
+     "threshold": 0.5,
+     "calib_accepted_share": 0.8158267557174661
+    },
+    "E14": {
+     "k": 1,
+     "threshold": 0.375,
+     "calib_accepted_share": 0.8700667880995749
+    }
+   },
+   "evaluation": {
+    "E7": {
+     "threshold": 0.5,
+     "accepted_share": {
+      "estimate": 0.818368604890076,
+      "low": 0.787460043879545,
+      "high": 0.8418188932227192
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.01910828025477707,
+      "low": 0.012624831164433178,
+      "high": 0.027497663153053315
+     }
+    },
+    "E14": {
+     "threshold": 0.375,
+     "accepted_share": {
+      "estimate": 0.8771317033079926,
+      "low": 0.8531286863390232,
+      "high": 0.8964304298317639
+     },
+     "accepted_severe_miss_risk": {
+      "estimate": 0.01623176494760633,
+      "low": 0.01158922180444784,
+      "high": 0.02252129142541317
+     }
+    },
+    "E14_minus_E7_accepted_share": {
+     "estimate": 0.058763098417916604,
+     "low": 0.044420330961603874,
+     "high": 0.07191112338192665
+    }
+   }
+  }
+ },
+ "provenance": "2026-10-21 11:24 に `python -m cgm_ml.eval.conformal`（設定 `conformal_val.yaml`）で作成。"
+}

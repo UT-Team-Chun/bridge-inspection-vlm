@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, taxonomy, or evaluation protocol, please cite our OES 2027 paper."
+title: "Teaching a Vision-Language Model the Bridge Inspection Manual: Verifiable Rewards and Risk-Aware Selection from Official Inspection Records"
+type: software
+license: MIT
+repository-code: "https://github.com/UT-Team-Chun/bridge-inspection-vlm"
+authors:
+  - family-names: Okauchi
+    given-names: Ryota
+    orcid: "https://orcid.org/0009-0001-5391-7133"
+    affiliation: "Graduate School of Engineering, The University of Tokyo"
+  - family-names: Chun
+    given-names: Pang-jo
+    orcid: "https://orcid.org/0000-0002-9755-8435"
+    affiliation: "Graduate School of Engineering, The University of Tokyo"
+preferred-citation:
+  type: conference-paper
+  title: "Teaching a Vision-Language Model the Bridge Inspection Manual: Verifiable Rewards and Risk-Aware Selection from Official Inspection Records"
+  authors:
+    - family-names: Okauchi
+      given-names: Ryota
+      orcid: "https://orcid.org/0009-0001-5391-7133"
+    - family-names: Chun
+      given-names: Pang-jo
+      orcid: "https://orcid.org/0000-0002-9755-8435"
+  year: 2027
+  collection-title: "Proceedings of the International Conference on Smart Infrastructure and Construction / OES 2027 (Springer LNCS)"

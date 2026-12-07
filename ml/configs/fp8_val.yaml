@@ -1,0 +1,41 @@
+# FP8 deployment against BF16 on val (as fp8_test_id.yaml; val checks that the FP8 runs work and
+# that their selection behaves as BF16's; the reported comparison is test-ID's).
+#   cd ml && PYTHONPATH=src:../alg uv run --group report python -m cgm_ml.eval.progress \
+#       --config configs/fp8_val.yaml --out ../docs/research/measurements/oes2027_fp8/val --no-figures
+title: OES 2027, FP8 deployment (val)
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/val/rows.jsonl
+groups:
+  e14: val・E14（RL）の BF16 と FP8
+  e7: val・E7（SFT）の BF16 と FP8
+baselines:
+  e14: E14-bf16
+  e7: E7-bf16
+systems:
+- id: E14-bf16
+  label: E14 RL 600, BF16, GH200
+  outputs: eval/e14p2_step600_val/outputs.jsonl
+  samples: eval/e8_e14p2s600_val_n8/outputs.jsonl
+  k: 1
+  group: e14
+- id: E14-fp8-rtx
+  label: E14 RL 600, FP8, RTX PRO 5000
+  outputs: eval/fp8-e14-val/outputs.jsonl
+  samples: eval/fp8-e14-val-n8/outputs.jsonl
+  k: 1  # FP8 calib, same rule (eval/fp8-e14-cal/select_v2/operating_point.json)
+  group: e14
+- id: E7-bf16
+  label: E7 SFT, BF16, GH200
+  outputs: eval/e7p2_stepfinal_val/outputs.jsonl
+  samples: eval/e8_e7p2sfinal_val_n8/outputs.jsonl
+  k: 2
+  group: e7
+- id: E7-fp8-rtx
+  label: E7 SFT, FP8, RTX PRO 5000
+  outputs: eval/fp8-e7-val/outputs.jsonl
+  samples: eval/fp8-e7-val-n8/outputs.jsonl
+  k: 2  # FP8 calib, same rule (eval/fp8-e7-cal/select_v2/operating_point.json)
+  group: e7

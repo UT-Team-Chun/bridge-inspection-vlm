@@ -1,0 +1,192 @@
+{
+ "inference": [
+  {
+   "id": "e1-bf16",
+   "label": "E1 zero-shot, BF16, greedy (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 0.9,
+   "kwh": 0.5,
+   "max_memory_gib": 87.9,
+   "photos": 16826,
+   "photos_per_s": 5.18,
+   "wh_per_1000_photos": 29.7
+  },
+  {
+   "id": "e7-bf16",
+   "label": "E7 SFT, BF16, greedy (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 0.76,
+   "kwh": 0.42,
+   "max_memory_gib": 88.0,
+   "photos": 16826,
+   "photos_per_s": 6.18,
+   "wh_per_1000_photos": 24.9
+  },
+  {
+   "id": "e14-bf16",
+   "label": "E14 RL, BF16, greedy (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 0.76,
+   "kwh": 0.43,
+   "max_memory_gib": 87.9,
+   "photos": 16826,
+   "photos_per_s": 6.14,
+   "wh_per_1000_photos": 25.3
+  },
+  {
+   "id": "e7-bf16-n8",
+   "label": "E7 SFT, BF16, 8 samples (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 2.78,
+   "kwh": 1.69,
+   "max_memory_gib": 87.8,
+   "photos": 16826,
+   "photos_per_s": 1.68,
+   "wh_per_1000_photos": 100.7
+  },
+  {
+   "id": "e14-bf16-n8",
+   "label": "E14 RL, BF16, 8 samples (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 2.76,
+   "kwh": 1.67,
+   "max_memory_gib": 87.9,
+   "photos": 16826,
+   "photos_per_s": 1.69,
+   "wh_per_1000_photos": 99.2
+  },
+  {
+   "id": "e2-bf16",
+   "label": "E2 zero-shot + the manual's guide, BF16, greedy (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 0.9,
+   "kwh": 0.51,
+   "max_memory_gib": 87.7,
+   "photos": 16826,
+   "photos_per_s": 5.18,
+   "wh_per_1000_photos": 30.4
+  },
+  {
+   "id": "e3-bf16",
+   "label": "E3 zero-shot + thinking (up to 2,048 tokens), BF16 (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 3.97,
+   "kwh": 2.25,
+   "max_memory_gib": 88.0,
+   "photos": 16826,
+   "photos_per_s": 1.18,
+   "wh_per_1000_photos": 133.8
+  },
+  {
+   "id": "e14-fp8-gh200",
+   "label": "E14 RL, FP8 (Triton), greedy (test-ID)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 1.03,
+   "kwh": 0.55,
+   "max_memory_gib": 87.0,
+   "photos": 16826,
+   "photos_per_s": 4.54,
+   "wh_per_1000_photos": 32.6
+  },
+  {
+   "id": "e14-fp8-rtx",
+   "label": "E14 RL, FP8 (Triton), greedy (test-ID)",
+   "gpu": "RTX PRO 5000 (48 GB)",
+   "jobs": 1,
+   "gpu_hours": 1.92,
+   "kwh": 0.55,
+   "max_memory_gib": 46.3,
+   "photos": 16826,
+   "photos_per_s": 2.44,
+   "wh_per_1000_photos": 32.8
+  },
+  {
+   "id": "e7-fp8-rtx",
+   "label": "E7 SFT, FP8 (Triton), greedy (test-ID)",
+   "gpu": "RTX PRO 5000 (48 GB)",
+   "jobs": 1,
+   "gpu_hours": 1.94,
+   "kwh": 0.55,
+   "max_memory_gib": 46.3,
+   "photos": 16826,
+   "photos_per_s": 2.42,
+   "wh_per_1000_photos": 32.9
+  },
+  {
+   "id": "e1-fp8-rtx",
+   "label": "E1 zero-shot, FP8 (Triton), greedy (test-ID)",
+   "gpu": "RTX PRO 5000 (48 GB)",
+   "jobs": 1,
+   "gpu_hours": 2.28,
+   "kwh": 0.66,
+   "max_memory_gib": 46.3,
+   "photos": 16826,
+   "photos_per_s": 2.05,
+   "wh_per_1000_photos": 38.9
+  },
+  {
+   "id": "e14-fp8-rtx-n8",
+   "label": "E14 RL, FP8 (Triton), 8 samples (test-ID)",
+   "gpu": "RTX PRO 5000 (48 GB)",
+   "jobs": 1,
+   "gpu_hours": 7.09,
+   "kwh": 2.1,
+   "max_memory_gib": 44.0,
+   "photos": 16826,
+   "photos_per_s": 0.66,
+   "wh_per_1000_photos": 124.8
+  },
+  {
+   "id": "e7-fp8-rtx-n8",
+   "label": "E7 SFT, FP8 (Triton), 8 samples (test-ID)",
+   "gpu": "RTX PRO 5000 (48 GB)",
+   "jobs": 1,
+   "gpu_hours": 7.16,
+   "kwh": 2.13,
+   "max_memory_gib": 44.3,
+   "photos": 16826,
+   "photos_per_s": 0.65,
+   "wh_per_1000_photos": 126.4
+  }
+ ],
+ "training": [
+  {
+   "id": "sft-gh200",
+   "label": "SFT by E7's recipe with seed 2 (E18), the whole run on GH200",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 18.61,
+   "kwh": 11.82,
+   "max_memory_gib": 65.7,
+   "steps": 1358
+  },
+  {
+   "id": "grpo-gh200",
+   "label": "GRPO by E14's recipe with seed 2 (E18), the whole run on GH200 (two jobs)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 2,
+   "gpu_hours": 26.03,
+   "kwh": 14.39,
+   "max_memory_gib": 75.8,
+   "steps": 600
+  },
+  {
+   "id": "e7-sft-gh200-part",
+   "label": "E7 SFT, the part on GH200 (269 of 1,358 steps; the rest on Azure's H100 NVL)",
+   "gpu": "GH200 (H100 96 GB)",
+   "jobs": 1,
+   "gpu_hours": 3.74,
+   "kwh": 2.35,
+   "max_memory_gib": 69.2,
+   "steps": 269
+  }
+ ]
+}

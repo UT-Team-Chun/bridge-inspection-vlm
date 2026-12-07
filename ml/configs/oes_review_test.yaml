@@ -1,0 +1,47 @@
+# The post-review analyses of the OES test split (python -m cgm_ml.eval.oes_review; pre-registration
+# change log of 2026-12-02, written before they ran). Paths as in hypotheses_test.yaml; each k is
+# calib's (operating_point.json, or curve.json with the registered rule choose_k for the second
+# seed, whose calib run kept only the curve). E15 has no calib run, so only its greedy answers.
+root: ../../data/derived/inspection_vlm/v1
+n_boot: 10000
+target_sur: 0.15
+items:
+  id: export/test_id/rows.jsonl
+  calib: export/calib/rows.jsonl
+  ood: export/test_ood_office/rows.jsonl
+  temporal: export/test_temporal/rows.jsonl
+systems:
+  E1:
+    greedy: {ood: eval/test-e1p2-ood/outputs.jsonl, temporal: eval/test-e1p2-temporal/outputs.jsonl}
+  E7:
+    greedy: {id: eval/test-e7p2-id/outputs.jsonl, calib: eval/e7p2_stepfinal_calib/outputs.jsonl,
+             ood: eval/test-e7p2-ood/outputs.jsonl, temporal: eval/test-e7p2-temporal/outputs.jsonl}
+    samples: {id: eval/test-e8-e7p2-id-n8/outputs.jsonl,
+              calib: eval/e8_e7p2sfinal_calib_n8/outputs.jsonl,
+              ood: eval/test-e8-e7p2-ood-n8/outputs.jsonl,
+              temporal: eval/test-e8-e7p2-temporal-n8/outputs.jsonl}
+    k: eval/e8_e7p2sfinal_calib_n8/select_v2/operating_point.json
+  E11:
+    greedy: {id: eval/test-e11p2-id/outputs.jsonl, calib: eval/e11p2_stepfinal_calib/outputs.jsonl}
+    samples: {id: eval/test-e8-e11p2-id-n8/outputs.jsonl,
+              calib: eval/e8_e11p2sfinal_calib_n8/outputs.jsonl}
+    k: eval/e8_e11p2sfinal_calib_n8/select_v2/operating_point.json
+  E12:
+    greedy: {id: eval/test-e12p2-id/outputs.jsonl, calib: eval/e12p2_stepfinal_calib/outputs.jsonl}
+    samples: {id: eval/test-e8-e12p2-id-n8/outputs.jsonl,
+              calib: eval/e8_e12p2sfinal_calib_n8/outputs.jsonl}
+    k: eval/e8_e12p2sfinal_calib_n8/select_v2/operating_point.json
+  E14:
+    greedy: {id: eval/test-e14p2-id/outputs.jsonl, calib: eval/e14p2_step600_calib/outputs.jsonl,
+             ood: eval/test-e14p2-ood/outputs.jsonl, temporal: eval/test-e14p2-temporal/outputs.jsonl}
+    samples: {id: eval/test-e8-e14p2-id-n8/outputs.jsonl,
+              calib: eval/e8_e14p2s600_calib_n8/outputs.jsonl,
+              ood: eval/test-e8-e14p2-ood-n8/outputs.jsonl,
+              temporal: eval/test-e8-e14p2-temporal-n8/outputs.jsonl}
+    k: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json
+  E14-s2:
+    greedy: {id: eval/test-e14s2-id/outputs.jsonl}
+    samples: {id: eval/test-e8-e14s2-id-n8/outputs.jsonl}
+    k: eval/e8_e14s2s600_calib_n8/select_v2/curve.json
+  E15:
+    greedy: {id: eval/test-e15-id/outputs.jsonl}

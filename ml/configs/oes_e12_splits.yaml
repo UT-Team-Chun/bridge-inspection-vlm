@@ -1,0 +1,27 @@
+# E12 (SFT+RFT) with the selection on the temporal and out-of-office sets
+# (python -m cgm_ml.eval.oes_e12_splits; OES pre-registration change log of 2026-12-02, fixed
+# before the inference ran). The format of hypotheses_test.yaml; E12's k is calib's for every split
+# (section 4.1), as E14's is for H6.
+title: "E12 on temporal and OOD (post-review)"
+root: ../../data/derived/inspection_vlm/v1
+n_boot: 10000
+target_sur: 0.15
+items:
+  id: export/test_id/rows.jsonl
+  ood: export/test_ood_office/rows.jsonl
+  temporal: export/test_temporal/rows.jsonl
+systems:
+  E1:
+    greedy: {id: eval/test-e1p2-id/outputs.jsonl, ood: eval/test-e1p2-ood/outputs.jsonl,
+             temporal: eval/test-e1p2-temporal/outputs.jsonl}
+  E7:
+    greedy: {id: eval/test-e7p2-id/outputs.jsonl, ood: eval/test-e7p2-ood/outputs.jsonl,
+             temporal: eval/test-e7p2-temporal/outputs.jsonl}
+  E12:
+    greedy: {id: eval/test-e12p2-id/outputs.jsonl, ood: eval/test-e12p2-ood/outputs.jsonl,
+             temporal: eval/test-e12p2-temporal/outputs.jsonl}
+    samples: {id: eval/test-e8-e12p2-id-n8/outputs.jsonl, ood: eval/test-e8-e12p2-ood-n8/outputs.jsonl,
+              temporal: eval/test-e8-e12p2-temporal-n8/outputs.jsonl}
+    k: {id: eval/e8_e12p2sfinal_calib_n8/select_v2/operating_point.json,
+        ood: eval/e8_e12p2sfinal_calib_n8/select_v2/operating_point.json,
+        temporal: eval/e8_e12p2sfinal_calib_n8/select_v2/operating_point.json}

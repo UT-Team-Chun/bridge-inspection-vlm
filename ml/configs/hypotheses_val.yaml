@@ -1,0 +1,54 @@
+# H1-H8 decided on val as a dry run of the test analysis (python -m cgm_ml.eval.hypotheses; G4's
+# condition 4: the same code end to end; the test config, hypotheses_test.yaml, differs only in the
+# paths). val has no OOD or temporal split, so those reuse val (their numbers mean nothing here), and
+# temporal's main-number year is 2024 (val's only year; the test config keeps 2025, §2). The k come from
+# calib's operating points (§4.1), as on test.
+#   cd ml && PYTHONPATH=src:../alg uv run python -m cgm_ml.eval.hypotheses \
+#       --config configs/hypotheses_val.yaml --out ../docs/research/measurements/oes2027_hypotheses/val
+title: "H1-H8 (val, dry run of the test analysis)"
+note: "val の通し：OOD と temporal は val の流用で、その値に意味はない（コードが最後まで動くことの確認）"
+root: ../../data/derived/inspection_vlm/v1
+n_boot: 10000
+target_sur: 0.15
+temporal_year: 2024
+items:
+  id: export/val/rows.jsonl
+  id_pmr: export/val/rows_pmr.jsonl
+  ood: export/val/rows.jsonl
+  temporal: export/val/rows.jsonl
+systems:
+  E1:
+    greedy: {id: eval/e1p2_stepfinal_val/outputs.jsonl, ood: eval/e1p2_stepfinal_val/outputs.jsonl,
+             temporal: eval/e1p2_stepfinal_val/outputs.jsonl}
+  E7:
+    greedy: {id: eval/e7p2_stepfinal_val/outputs.jsonl, ood: eval/e7p2_stepfinal_val/outputs.jsonl,
+             temporal: eval/e7p2_stepfinal_val/outputs.jsonl,
+             id_pmr: eval/e7p2_stepfinal_pmr_val/outputs.jsonl}
+    samples: {id: eval/e8_e7p2sfinal_val_n8/outputs.jsonl, ood: eval/e8_e7p2sfinal_val_n8/outputs.jsonl,
+              temporal: eval/e8_e7p2sfinal_val_n8/outputs.jsonl,
+              id_pmr: eval/e8_e7p2sfinal_pmr_val_n8/outputs.jsonl}
+    k: {id: eval/e8_e7p2sfinal_calib_n8/select_v2/operating_point.json,
+        id_pmr: eval/e8_e7p2sfinal_pmr_calib_n8/select_v2/operating_point.json}
+  E14:
+    greedy: {id: eval/e14p2_step600_val/outputs.jsonl, ood: eval/e14p2_step600_val/outputs.jsonl,
+             temporal: eval/e14p2_step600_val/outputs.jsonl,
+             id_pmr: eval/e14p2_step600_pmr_val/outputs.jsonl}
+    samples: {id: eval/e8_e14p2s600_val_n8/outputs.jsonl, ood: eval/e8_e14p2s600_val_n8/outputs.jsonl,
+              temporal: eval/e8_e14p2s600_val_n8/outputs.jsonl,
+              id_pmr: eval/e8_e14p2s600_pmr_val_n8/outputs.jsonl}
+    k: {id: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json,
+        ood: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json,
+        temporal: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json,
+        id_pmr: eval/e8_e14p2s600_pmr_calib_n8/select_v2/operating_point.json}
+  E14-300:
+    greedy: {id: eval/e14p2_step300_val/outputs.jsonl}
+    samples: {id: eval/e8_e14p2s300_val_n8/outputs.jsonl}
+  E15:
+    greedy: {id: eval/e15_step300_val/outputs.jsonl}
+    samples: {id: eval/e8_e15s300_val_n8/outputs.jsonl}
+  E11:
+    greedy: {id: eval/e11p2_stepfinal_val/outputs.jsonl}
+    samples: {id: eval/e8_e11p2sfinal_val_n8/outputs.jsonl}
+  E12:
+    greedy: {id: eval/e12p2_stepfinal_val/outputs.jsonl}
+    samples: {id: eval/e8_e12p2sfinal_val_n8/outputs.jsonl}

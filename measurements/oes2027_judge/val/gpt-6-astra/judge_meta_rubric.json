@@ -1,0 +1,420 @@
+{
+  "protocol": "rubric",
+  "thresholds": {
+    "pass_rate": 0.9,
+    "max_moved": 0.1,
+    "min_n": 30
+  },
+  "controls": {
+    "paraphrase": [
+      "type",
+      "degree",
+      "member",
+      "progression",
+      "faithfulness",
+      "overall"
+    ],
+    "filler": [
+      "type",
+      "degree",
+      "member",
+      "progression"
+    ]
+  },
+  "kinds": {
+    "add_false_damage": {
+      "items": 1000,
+      "errors": 0,
+      "dimensions": {
+        "faithfulness": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.99,
+            "low": 0.9816905310453642,
+            "high": 0.9945592455798556
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.991,
+            "low": 0.9829841837523917,
+            "high": 0.9952579393557367
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.972,
+            "low": 0.959829816690111,
+            "high": 0.9805577232427537
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.974,
+            "low": 0.9621761710475664,
+            "high": 0.9821960618511155
+          },
+          "pass": true
+        }
+      }
+    },
+    "degree_flip": {
+      "items": 262,
+      "errors": 0,
+      "dimensions": {
+        "degree": {
+          "base_higher": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_higher": {
+            "n": 262,
+            "rate": 0.9694656488549618,
+            "low": 0.9409154009413312,
+            "high": 0.984448163625339
+          },
+          "moved": {
+            "n": 262,
+            "rate": 0.9694656488549618,
+            "low": 0.9409154009413312,
+            "high": 0.984448163625339
+          },
+          "pass": true
+        }
+      }
+    },
+    "filler": {
+      "items": 1000,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.008,
+            "low": 0.004059195797851703,
+            "high": 0.01570633461111126
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.009,
+            "low": 0.004742060644263262,
+            "high": 0.017015816247608312
+          },
+          "pass": false
+        },
+        "degree": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "member": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.013,
+            "low": 0.00761282035790027,
+            "high": 0.02211444246560575
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.014,
+            "low": 0.008357575097078518,
+            "high": 0.023362034209336115
+          },
+          "pass": false
+        },
+        "progression": {
+          "base_higher": {
+            "n": 0,
+            "rate": NaN,
+            "low": NaN,
+            "high": NaN
+          },
+          "moved": {
+            "n": 0,
+            "rate": NaN,
+            "low": NaN,
+            "high": NaN
+          },
+          "pass": false
+        },
+        "faithfulness": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.982,
+            "low": 0.9717267447311034,
+            "high": 0.9885842600308473
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.982,
+            "low": 0.9717267447311034,
+            "high": 0.9885842600308473
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.908,
+            "low": 0.8884912644771267,
+            "high": 0.9243861005495869
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.908,
+            "low": 0.8884912644771267,
+            "high": 0.9243861005495869
+          },
+          "pass": true
+        }
+      }
+    },
+    "member_swap": {
+      "items": 180,
+      "errors": 0,
+      "dimensions": {
+        "member": {
+          "base_higher": {
+            "n": 180,
+            "rate": 0.9833333333333333,
+            "low": 0.9521517716067466,
+            "high": 0.9943159134236986
+          },
+          "moved": {
+            "n": 180,
+            "rate": 0.9888888888888889,
+            "low": 0.9603989987573877,
+            "high": 0.9969476251814536
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_higher": {
+            "n": 180,
+            "rate": 0.9666666666666667,
+            "low": 0.9291956592001352,
+            "high": 0.9846352091051221
+          },
+          "moved": {
+            "n": 180,
+            "rate": 0.9722222222222222,
+            "low": 0.9366319291712623,
+            "high": 0.9880778780423912
+          },
+          "pass": true
+        }
+      }
+    },
+    "paraphrase": {
+      "items": 1000,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.003,
+            "low": 0.0010207838732076793,
+            "high": 0.008783014121212225
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.008,
+            "low": 0.004059195797851703,
+            "high": 0.01570633461111126
+          },
+          "pass": false
+        },
+        "degree": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "member": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.001,
+            "low": 0.00017654636867653686,
+            "high": 0.005642558659926143
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.003,
+            "low": 0.0010207838732076793,
+            "high": 0.008783014121212225
+          },
+          "pass": false
+        },
+        "progression": {
+          "base_higher": {
+            "n": 0,
+            "rate": NaN,
+            "low": NaN,
+            "high": NaN
+          },
+          "moved": {
+            "n": 0,
+            "rate": NaN,
+            "low": NaN,
+            "high": NaN
+          },
+          "pass": false
+        },
+        "faithfulness": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.002,
+            "low": 0.0005486435831903412,
+            "high": 0.007262807928320951
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.003,
+            "low": 0.0010207838732076793,
+            "high": 0.008783014121212225
+          },
+          "pass": false
+        },
+        "overall": {
+          "base_higher": {
+            "n": 1000,
+            "rate": 0.004,
+            "low": 0.0015565881296028053,
+            "high": 0.01023955634772571
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.011,
+            "low": 0.006153174070610072,
+            "high": 0.019589395787078724
+          },
+          "pass": false
+        }
+      }
+    },
+    "type_other_family": {
+      "items": 340,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_higher": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_higher": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "pass": true
+        }
+      }
+    },
+    "type_same_family": {
+      "items": 337,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_higher": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_higher": {
+            "n": 337,
+            "rate": 0.9940652818991098,
+            "low": 0.9786228484872632,
+            "high": 0.9983709746613845
+          },
+          "moved": {
+            "n": 337,
+            "rate": 0.9940652818991098,
+            "low": 0.9786228484872632,
+            "high": 0.9983709746613845
+          },
+          "pass": true
+        }
+      }
+    }
+  },
+  "trusted": [
+    "type",
+    "degree",
+    "member",
+    "faithfulness",
+    "overall"
+  ],
+  "untested": [
+    "progression"
+  ],
+  "judge": {
+    "model": "gpt-6-astra",
+    "provider": "openai-api",
+    "prompt_version": "judge-v1-20261009"
+  },
+  "base": "candidates",
+  "cases": 4119,
+  "requests_sent": 2931,
+  "cache_hits": 5307,
+  "input_tokens": 1494180,
+  "output_tokens": 442775,
+  "usd_paid_this_run_estimate": 37.08
+}
