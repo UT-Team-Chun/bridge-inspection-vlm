@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, taxonomy, or evaluation protocol, please cite our OES 2027 paper."
-title: "Teaching a Vision-Language Model the Bridge Inspection Manual: Verifiable Rewards and Risk-Aware Selection from Official Inspection Records"
+title: "From Inspection Records to Risk-Aware Engineering AI: Reinforcement Learning with Verifiable Rewards for Bridge Inspection"
 type: software
 license: MIT
 repository-code: "https://github.com/UT-Team-Chun/bridge-inspection-vlm"
@@ -15,7 +15,7 @@ authors:
     affiliation: "Graduate School of Engineering, The University of Tokyo"
 preferred-citation:
   type: conference-paper
-  title: "Teaching a Vision-Language Model the Bridge Inspection Manual: Verifiable Rewards and Risk-Aware Selection from Official Inspection Records"
+  title: "From Inspection Records to Risk-Aware Engineering AI: Reinforcement Learning with Verifiable Rewards for Bridge Inspection"
   authors:
     - family-names: Okauchi
       given-names: Ryota

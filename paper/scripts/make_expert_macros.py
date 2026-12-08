@@ -22,6 +22,11 @@ Every number is \\res{expert}{<group>}{<key>} (numbers.tex: \\EX{<group>}{<key>}
   ``@attention``; ``rft@record@either@count``, ``rft@record@either@pct``, ``rft@record@E7@pct``,
   ``rft@record@E14@pct``, ``rft@typegrade@either@pct`` (over the sample),
   ``rft@main@shown@count``, ``rft@main@shown@pct``.
+- ``loso`` (the overlap report's ``loso_calibration``): ``test_sites`` (the in-distribution test's
+  site units), ``<system>@same_sites`` (units whose leave-one-site-out k equals the reported one),
+  ``<system>@max_pp`` and ``max_pp_main`` (the largest change in test SUR, false alarms or type
+  accuracy, for one system and over E7, E12 and E14; percentage points rounded up to one decimal,
+  so that "at most" never understates).
 """
 
 import json
@@ -155,7 +160,19 @@ def overlap_macros(report: dict[str, Any]) -> dict[str, str]:
             sk = key(sys_name)
             for level in ("accept", "revise", "reject", "usable"):
                 out[f"pairuse@{pk}@{sk}@{level}@pct"] = pct(u.get(level))
+    loso = report.get("loso_calibration")
+    if loso:
+        out["loso@test_sites"] = str(loso["test_sites"])
+        for system, s in loso["systems"].items():
+            out[f"loso@{system}@same_sites"] = str(s["same_sites"])
+            out[f"loso@{system}@max_pp"] = ceil1(s["max_abs_pp"])
+        out["loso@max_pp_main"] = ceil1(loso["max_abs_pp_E7_E12_E14"])
     return out
+
+
+def ceil1(value: float) -> str:
+    """Percentage points rounded up to one decimal (an upper bound must not understate)."""
+    return f"{math.ceil(round(float(value) * 10, 6)) / 10:.1f}"
 
 
 def main() -> None:

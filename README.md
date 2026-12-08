@@ -1,8 +1,8 @@
-# Teaching a Vision-Language Model the Bridge Inspection Manual
+# From Inspection Records to Risk-Aware Engineering AI
 
 Code, pre-registration, verifiable-reward implementation, and aggregate evaluation results for the OES 2027 paper:
 
-> **Teaching a Vision-Language Model the Bridge Inspection Manual: Verifiable Rewards and Risk-Aware Selection from Official Inspection Records**
+> **From Inspection Records to Risk-Aware Engineering AI: Reinforcement Learning with Verifiable Rewards for Bridge Inspection**
 > Ryota Okauchi and Pang-jo Chun (The University of Tokyo)
 
 ## Overview
