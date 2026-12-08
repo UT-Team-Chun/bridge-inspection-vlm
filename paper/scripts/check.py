@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PAGE_LIMIT = 11  # 10 pages main text + references on p. 11 (LNCS extra-page budget approved)
+PAGE_LIMIT = 10  # LNCS: at most 10 pages including references
 
 
 def main() -> None:

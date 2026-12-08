@@ -31,7 +31,7 @@ verify-paper:
 		$(M)/oes2027_hypotheses/test/decisions.json \
 		$(M)/oes2027_rl_models/rl_models.json \
 		$(M)/oes2027_review/e12_splits.json
-	python3 paper/scripts/make_expert_macros.py $(M)/oes2027_expert/analysis.json tmp_verify/expert.tex
+	python3 paper/scripts/make_expert_macros.py $(M)/oes2027_expert/analysis.json tmp_verify/expert.tex $(M)/oes2027_expert/rft_overlap.json
 	cd ml && uv run --group report python ../paper/scripts/make_figures.py \
 		../$(M)/oes2027_progress/$(SPLIT)/metrics.json ../tmp_verify/figures \
 		--systems E7 E11 E12 E14-600 \

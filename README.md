@@ -15,7 +15,7 @@ What is included:
 - **Training, inference, and risk-aware selection (`ml/src/cgm_ml/`)**:
   - LoRA supervised fine-tuning (`train/sft.py`, `train/sft_hf.py`), offline DPO (`train/dpo.py`) and rejection-sampling fine-tuning (`train/preference.py`), and online GRPO (`train/grpo.py`, `train/grpo_hf.py`, `train/grpo_core.py`).
   - Calibrated $k$-of-8 severe-damage sample selection (`eval/sample_select.py`), piecewise-linear false-alarm comparison at matched severe under-call rate (`eval/matched.py`), paired site-cluster bootstrap and Holm/Benjamini-Hochberg decisions (`eval/statistics.py`, `eval/compare.py`, `eval/hypotheses.py`), conformal risk control (`eval/conformal.py`), text-only LLM judge validation (`eval/judge_meta.py`, `eval/h5.py`), and blind four-engineer evaluation analysis (`expert/`).
-- **Pre-registration (`protocol/`)**: The Japanese protocol frozen before any test-split inference (`21cf111`) together with its complete English translation and post-gate change log.
+- **Pre-registration (`protocol/`)**: The Japanese protocol frozen before any test-split inference (`21cf111`) together with its complete English translation and post-gate protocol log (full `H1`--`H8` hypothesis table in `measurements/oes2027_hypotheses/test/decisions.md`).
 - **Aggregate measurements and macro verification (`measurements/`, `paper/`)**: All aggregate JSON outputs from validation, calibration, in-distribution test, temporal (2025), and unseen-office splits, plus the exact scripts generating every number macro and plot in the paper.
 
 ## Quick Start
