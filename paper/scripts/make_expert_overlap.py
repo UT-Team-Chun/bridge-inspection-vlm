@@ -27,8 +27,11 @@ from pathlib import Path
 from typing import Any
 
 from alg.core.inspection_record.schema import ParsedOutput, Setting, parse_completion
+from alg.core.training.enums import Rating
 from cgm_ml.eval.sample_select import read_samples, selections
 from cgm_ml.eval.score import read_outputs
+from cgm_ml.expert.analysis import COMPARED, rated_rows, read_answers
+from cgm_ml.expert.assignment import read_key
 from cgm_ml.expert.study import (
     INSPECTOR,
     build_candidates,
@@ -139,6 +142,34 @@ def overlap(config_path: Path, study_dir: Path) -> dict[str, Any]:
     )
 
     kinds: Mapping[str, int] = study_manifest["kinds"]
+    key_objs = read_key(study_dir / "key.jsonl")
+    ans, _ = read_answers(study_dir / "returned", key_objs)
+    pair_order = [tuple(p) for p in study_manifest["pairs"]]
+    pair_Lookup = {frozenset(p): f"{p[0]} vs {p[1]}" for p in pair_order}
+    by_pair: dict[str, dict[str, list[Rating]]] = {}
+    for r_row in rated_rows(key_objs, ans):
+        if r_row.key.kind not in COMPARED:
+            continue
+        pname = pair_Lookup[frozenset((r_row.key.system_a, r_row.key.system_b))]
+        for sys_name, u_val in r_row.judgment.ratings.items():
+            if u_val is not None:
+                by_pair.setdefault(pname, {}).setdefault(sys_name, []).append(u_val)
+    paired_usability: dict[str, dict[str, Any]] = {}
+    for pname, sys_map in by_pair.items():
+        paired_usability[pname] = {}
+        for sys_name, vals in sys_map.items():
+            total_u = len(vals)
+            acc = sum(v is Rating.ACCEPT for v in vals)
+            rev = sum(v is Rating.REVISE for v in vals)
+            rej = sum(v is Rating.REJECT for v in vals)
+            paired_usability[pname][sys_name] = {
+                "rated": total_u,
+                "accept": round(acc / total_u, 4),
+                "revise": round(rev / total_u, 4),
+                "reject": round(rej / total_u, 4),
+                "usable": round((acc + rev) / total_u, 4),
+            }
+
     return {
         "manifest": {
             "candidates": len(pool.candidates),
@@ -149,7 +180,10 @@ def overlap(config_path: Path, study_dir: Path) -> dict[str, Any]:
             "rows": study_manifest["rows"],
             "identical_E7_inspector": identical["E7_inspector"],
             "identical_E7_E14": identical["E7_E14"],
+            "identical_E7_E14_share": round(identical["E7_E14"] / len(pool.candidates), 4),
+            "diff_E7_E14_share": round(1.0 - identical["E7_E14"] / len(pool.candidates), 4),
         },
+        "paired_usability": paired_usability,
         "rft_selection": {
             "system": "E12",
             "k": k,

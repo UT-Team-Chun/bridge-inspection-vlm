@@ -130,11 +130,13 @@ def macros(report: dict[str, Any]) -> dict[str, str]:
 def overlap_macros(report: dict[str, Any]) -> dict[str, str]:
     """The study's counts and RFT's coverage (make_expert_overlap.py)."""
     m, r = report["manifest"], report["rft_selection"]
-    return {
+    out = {
         "manifest@sample": f"{r['eval_core_rows']:,}",
         "manifest@candidates": f"{m['candidates']:,}",
         "manifest@skip@E7-vs-inspector": f"{m['identical_E7_inspector']:,}",
         "manifest@skip@E7-vs-E14": f"{m['identical_E7_E14']:,}",
+        "manifest@same@E7-vs-E14@pct": pct(m.get("identical_E7_E14_share")),
+        "manifest@diff@E7-vs-E14@pct": pct(m.get("diff_E7_E14_share")),
         "manifest@main": str(m["main"]),
         "manifest@overlap": str(m["overlap"]),
         "manifest@duplicate": str(m["duplicate"]),
@@ -147,6 +149,13 @@ def overlap_macros(report: dict[str, Any]) -> dict[str, str]:
         "rft@main@shown@count": str(r["rated_main_shown"]["count"]),
         "rft@main@shown@pct": pct(r["rated_main_shown"]["share"]),
     }
+    for pname, sys_map in report.get("paired_usability", {}).items():
+        pk = key(pname)
+        for sys_name, u in sys_map.items():
+            sk = key(sys_name)
+            for level in ("accept", "revise", "reject", "usable"):
+                out[f"pairuse@{pk}@{sk}@{level}@pct"] = pct(u.get(level))
+    return out
 
 
 def main() -> None:

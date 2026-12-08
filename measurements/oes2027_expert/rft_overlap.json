@@ -7,7 +7,59 @@
   "attention": 12,
   "rows": 268,
   "identical_E7_inspector": 1079,
-  "identical_E7_E14": 1904
+  "identical_E7_E14": 1904,
+  "identical_E7_E14_share": 0.7461,
+  "diff_E7_E14_share": 0.2539
+ },
+ "paired_usability": {
+  "E1 vs E7": {
+   "E7": {
+    "rated": 81,
+    "accept": 0.5926,
+    "revise": 0.3333,
+    "reject": 0.0741,
+    "usable": 0.9259
+   },
+   "E1": {
+    "rated": 81,
+    "accept": 0.0494,
+    "revise": 0.3951,
+    "reject": 0.5556,
+    "usable": 0.4444
+   }
+  },
+  "E7 vs inspector": {
+   "inspector": {
+    "rated": 79,
+    "accept": 0.5316,
+    "revise": 0.3418,
+    "reject": 0.1266,
+    "usable": 0.8734
+   },
+   "E7": {
+    "rated": 79,
+    "accept": 0.5443,
+    "revise": 0.2911,
+    "reject": 0.1646,
+    "usable": 0.8354
+   }
+  },
+  "E7 vs E14": {
+   "E14": {
+    "rated": 78,
+    "accept": 0.3205,
+    "revise": 0.4103,
+    "reject": 0.2692,
+    "usable": 0.7308
+   },
+   "E7": {
+    "rated": 79,
+    "accept": 0.4684,
+    "revise": 0.3165,
+    "reject": 0.2152,
+    "usable": 0.7848
+   }
+  }
  },
  "rft_selection": {
   "system": "E12",
