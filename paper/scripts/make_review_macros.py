@@ -143,6 +143,35 @@ def damage(report: dict[str, Any], out: dict[str, str]) -> None:
         }
 
 
+def error_redistribution_macros(report: dict[str, Any], out: dict[str, str]) -> None:
+    er = report.get("error_redistribution") or {}
+    if not er:
+        return
+    buckets = (
+        ("severe_no_damage", "sevnd"),
+        ("severe_other_undercall", "sevoth"),
+        ("non_severe_no_damage", "nonnd"),
+        ("undamaged_false_alarm", "fa"),
+    )
+    for sys_id, v in er.get("vs_e7_selection", {}).items():
+        for field, short in buckets:
+            b = v[field]
+            key = f"err@{sys_id}@{short}"
+            dc = int(b["delta_count"])
+            out |= {
+                f"{key}@a@count": f"{b['count_a']:,}",
+                f"{key}@b@count": f"{b['count_b']:,}",
+                f"{key}@delta@abs": f"{abs(dc):,}",
+                f"{key}@delta@signed": f"${dc:+,}$" if dc != 0 else "$0$",
+                f"{key}@a@pct": pct(b["a"]["estimate"]),
+                f"{key}@b@pct": pct(b["b"]["estimate"]),
+                f"{key}@pp": signed(b["difference"]["estimate"] * 100),
+                f"{key}@ppabs": num(abs(b["difference"]["estimate"]) * 100, 1),
+                f"{key}@pplo": signed(b["difference"]["low"] * 100),
+                f"{key}@pphi": signed(b["difference"]["high"] * 100),
+            }
+
+
 def offline_pool_macros(report: dict[str, Any], out: dict[str, str]) -> None:
     p = report.get("offline_pool") or {}
     if not p:
@@ -240,6 +269,7 @@ def main() -> None:
     section8(report, out)
     damage(report, out)
     offline_pool_macros(report, out)
+    error_redistribution_macros(report, out)
     two_sided(report, out)
     splits(report, out)
     out |= {f"clusters@{k}": str(v) for k, v in report["clusters"].items()}

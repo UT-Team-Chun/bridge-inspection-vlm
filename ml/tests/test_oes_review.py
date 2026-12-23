@@ -172,3 +172,14 @@ def test_damage_splits_extra_no_damage_calls_into_severe_and_non_severe() -> Non
     assert vs["extra_misses_severe"] == 0
     assert vs["extra_misses_non_severe"] == 2
     assert vs["non_severe_share_of_extra_misses"] == pytest.approx(1.0)
+
+    old_systems = oes_review.DAMAGE_SYSTEMS
+    try:
+        oes_review.DAMAGE_SYSTEMS = ("E7", "E14")
+        er = oes_review.error_redistribution(FakeAnswers())
+    finally:
+        oes_review.DAMAGE_SYSTEMS = old_systems
+    ev = er["vs_e7_selection"]["E14"]
+    assert ev["severe_no_damage"]["delta_count"] == 0
+    assert ev["non_severe_no_damage"]["delta_count"] == 2
+    assert ev["undamaged_false_alarm"]["delta_count"] == -1

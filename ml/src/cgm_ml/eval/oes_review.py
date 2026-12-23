@@ -38,7 +38,7 @@ import numpy as np
 import yaml
 
 from alg.core.inspection_record.schema import Setting, parse_completion
-from alg.core.inspection_record.scoring import gold_from_json
+from alg.core.inspection_record.scoring import gold_from_json, score_record
 from alg.core.inspection_record.taxonomy import NO_DAMAGE, is_severe
 from cgm_ml.eval.compare import compare
 from cgm_ml.eval.hypotheses import LEVEL, NI_LOWER, NI_UPPER, SUR_MARGIN, temporal_main
@@ -430,6 +430,66 @@ def offline_pool(answers: Answers) -> dict[str, Any]:
     }
 
 
+def error_redistribution(answers: Answers) -> dict[str, Any]:
+    """Four-way error decomposition on test-ID comparing selection systems against E7 selection:
+    (1) severe -> no damage, (2) severe -> sub-severe grade or wrong family,
+    (3) non-severe -> no damage, and (4) undamaged -> false alarm."""
+    if "E7" not in answers.config.k:
+        return {}
+    items = answers.rows["id"]
+    n_boot = answers.config.n_boot
+    undamaged = [i for i in items if not recorded_damaged(i)]
+    damaged = [i for i in items if recorded_damaged(i)]
+    severe = [i for i in damaged if recorded_severe(i)]
+    non_severe = [i for i in damaged if not recorded_severe(i)]
+
+    def flags(outputs: Mapping[str, str], rows: Sequence[Mapping[str, Any]]) -> dict[str, list[bool]]:
+        no_dmg, other_uc, fa = [], [], []
+        for i in rows:
+            g = gold_from_json(i["gold"])
+            s = score_record(outputs.get(str(i["id"]), ""), g, Setting(i["setting"]))
+            no_dmg.append(bool(s.missed_damage))
+            other_uc.append(bool(s.undercall and not s.missed_damage))
+            fa.append(bool(s.false_alarm))
+        return {"no_damage": no_dmg, "other_undercall": other_uc, "false_alarm": fa}
+
+    e7_sel = answers.answers("E7", "selection", "id", items)
+    base_sev = flags(e7_sel, severe)
+    base_non = flags(e7_sel, non_severe)
+    base_und = flags(e7_sel, undamaged)
+    out: dict[str, Any] = {
+        "n": {"severe": len(severe), "non_severe": len(non_severe), "undamaged": len(undamaged)},
+        "vs_e7_selection": {},
+    }
+    for system in DAMAGE_SYSTEMS:
+        if system == "E7" or system not in answers.config.k:
+            continue
+        sys_out = answers.answers(system, "selection", "id", items)
+        f_sev = flags(sys_out, severe)
+        f_non = flags(sys_out, non_severe)
+        f_und = flags(sys_out, undamaged)
+        r_sev_nd = rate_pair(severe, base_sev["no_damage"], f_sev["no_damage"], n_boot)
+        r_sev_oth = rate_pair(severe, base_sev["other_undercall"], f_sev["other_undercall"], n_boot)
+        r_non_nd = rate_pair(non_severe, base_non["no_damage"], f_non["no_damage"], n_boot)
+        r_und_fa = rate_pair(undamaged, base_und["false_alarm"], f_und["false_alarm"], n_boot)
+        out["vs_e7_selection"][system] = {
+            "severe_no_damage": {**r_sev_nd, "delta_count": r_sev_nd["count_b"] - r_sev_nd["count_a"]},
+            "severe_other_undercall": {
+                **r_sev_oth,
+                "delta_count": r_sev_oth["count_b"] - r_sev_oth["count_a"],
+            },
+            "non_severe_no_damage": {
+                **r_non_nd,
+                "delta_count": r_non_nd["count_b"] - r_non_nd["count_a"],
+            },
+            "undamaged_false_alarm": {
+                **r_und_fa,
+                "delta_count": r_und_fa["count_b"] - r_und_fa["count_a"],
+            },
+        }
+    return out
+
+
 def two_sided_part(answers: Answers) -> dict[str, Any]:
     """The two-sided selection per system, (k, m) from calib, against E14 with the registered
     selection on test-ID."""
@@ -507,7 +567,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--parts", nargs="*",
                         default=["section8", "damage", "two_sided", "splits", "clusters",
-                                 "offline_pool"])  # fmt: skip
+                                 "offline_pool", "error_redistribution"])  # fmt: skip
     args = parser.parse_args(argv)
     if args.out.exists():
         msg = f"refused: {args.out} exists; these analyses run once"
@@ -516,7 +576,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     decisions = json.loads(args.decisions.read_text(encoding="utf-8"))
     run = {"section8": lambda: section8(answers, decisions), "damage": lambda: damage(answers),
            "two_sided": lambda: two_sided_part(answers), "splits": lambda: splits(answers),
-           "clusters": lambda: clusters(answers), "offline_pool": lambda: offline_pool(answers)}  # fmt: skip
+           "clusters": lambda: clusters(answers), "offline_pool": lambda: offline_pool(answers),
+           "error_redistribution": lambda: error_redistribution(answers)}  # fmt: skip
     report: dict[str, Any] = {"n_boot": answers.config.n_boot,
                               "target_sur": answers.config.target_sur,
                               "k": answers.config.k}  # fmt: skip
