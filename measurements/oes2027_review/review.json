@@ -5572,6 +5572,33 @@
      "delta_count": -301
     }
    }
+  },
+  "k2_to_k1": {
+   "E7": {
+    "avoided_severe_undercalls": 140,
+    "extra_false_alarms": 287,
+    "false_alarms_per_avoided_undercall": 2.05
+   },
+   "E11": {
+    "avoided_severe_undercalls": 159,
+    "extra_false_alarms": 184,
+    "false_alarms_per_avoided_undercall": 1.1572327044025157
+   },
+   "E12": {
+    "avoided_severe_undercalls": 136,
+    "extra_false_alarms": 147,
+    "false_alarms_per_avoided_undercall": 1.0808823529411764
+   },
+   "E14": {
+    "avoided_severe_undercalls": 137,
+    "extra_false_alarms": 89,
+    "false_alarms_per_avoided_undercall": 0.6496350364963503
+   },
+   "E14-s2": {
+    "avoided_severe_undercalls": 153,
+    "extra_false_alarms": 87,
+    "false_alarms_per_avoided_undercall": 0.5686274509803921
+   }
   }
  }
 }

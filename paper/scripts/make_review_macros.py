@@ -170,6 +170,18 @@ def error_redistribution_macros(report: dict[str, Any], out: dict[str, str]) -> 
                 f"{key}@pplo": signed(b["difference"]["low"] * 100),
                 f"{key}@pphi": signed(b["difference"]["high"] * 100),
             }
+    k21 = er.get("k2_to_k1") or {}
+    for sys_id, v in k21.items():
+        out |= {
+            f"k21@{sys_id}@dmiss": f"{v['avoided_severe_undercalls']:,}",
+            f"k21@{sys_id}@dfa": f"{v['extra_false_alarms']:,}",
+            f"k21@{sys_id}@ratio": num(v["false_alarms_per_avoided_undercall"], 2),
+        }
+    if "E7" in k21 and "E14" in k21:
+        r7 = k21["E7"]["false_alarms_per_avoided_undercall"]
+        r14 = k21["E14"]["false_alarms_per_avoided_undercall"]
+        if r7 > 0:
+            out["k21@E14_vs_E7@relcut@pct"] = num((1.0 - r14 / r7) * 100, 0)
 
 
 def offline_pool_macros(report: dict[str, Any], out: dict[str, str]) -> None:

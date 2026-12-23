@@ -154,6 +154,9 @@ def test_damage_splits_extra_no_damage_calls_into_severe_and_non_severe() -> Non
         def greedy(self, system: str, split: str) -> dict[str, str]:
             return e7_g
 
+        def samples(self, system: str, split: str) -> dict[str, list[str]]:
+            return {i["id"]: [e7_s[i["id"]]] * 2 if system == "E7" else [e14_s[i["id"]]] for i in items}
+
         def answers(self, system: str, mode: str, split: str, rows_arg: Any) -> dict[str, str]:
             if mode == "greedy":
                 return e7_g

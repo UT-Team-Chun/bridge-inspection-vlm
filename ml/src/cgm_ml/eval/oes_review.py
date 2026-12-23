@@ -460,9 +460,37 @@ def error_redistribution(answers: Answers) -> dict[str, Any]:
     out: dict[str, Any] = {
         "n": {"severe": len(severe), "non_severe": len(non_severe), "undamaged": len(undamaged)},
         "vs_e7_selection": {},
+        "k2_to_k1": {},
     }
     for system in DAMAGE_SYSTEMS:
-        if system == "E7" or system not in answers.config.k:
+        if system not in answers.config.k:
+            continue
+        k2_out = selections(items, answers.greedy(system, "id"), answers.samples(system, "id"), 2)
+        k1_out = selections(items, answers.greedy(system, "id"), answers.samples(system, "id"), 1)
+        uc2 = sum(
+            score_record(k2_out.get(str(i["id"]), ""), gold_from_json(i["gold"]), Setting(i["setting"])).undercall
+            for i in severe
+        )
+        uc1 = sum(
+            score_record(k1_out.get(str(i["id"]), ""), gold_from_json(i["gold"]), Setting(i["setting"])).undercall
+            for i in severe
+        )
+        fa2 = sum(
+            score_record(k2_out.get(str(i["id"]), ""), gold_from_json(i["gold"]), Setting(i["setting"])).false_alarm
+            for i in undamaged
+        )
+        fa1 = sum(
+            score_record(k1_out.get(str(i["id"]), ""), gold_from_json(i["gold"]), Setting(i["setting"])).false_alarm
+            for i in undamaged
+        )
+        d_miss = int(uc2 - uc1)
+        d_fa = int(fa1 - fa2)
+        out["k2_to_k1"][system] = {
+            "avoided_severe_undercalls": d_miss,
+            "extra_false_alarms": d_fa,
+            "false_alarms_per_avoided_undercall": (d_fa / d_miss) if d_miss > 0 else float("nan"),
+        }
+        if system == "E7":
             continue
         sys_out = answers.answers(system, "selection", "id", items)
         f_sev = flags(sys_out, severe)
