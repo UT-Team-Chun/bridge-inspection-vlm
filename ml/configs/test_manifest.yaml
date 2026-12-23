@@ -1,0 +1,76 @@
+# G4's conditions 1 and 2 (docs/research/2026-10-22_oes2027_preregistration.md §7): the test outputs
+# every analysis uses (H1-H8, the JSCE paper's J1-J5, the descriptive comparisons) and the calib
+# operating point of every system that uses the 8-sample selection. infra/repro/g4_check.py checks it
+# against the Miyabi run index (its seal ledger; each sealing job's commit and parity verdict) and the
+# Mac's seal ledger (eval/test-seal-mac.txt: the API runs), never reading a test output's content.
+#
+# miyabi: sealed experiment directories on Miyabi (runs/<name>); mac: sealed output directories on the
+# Mac (eval/<name>); k: calib 8-sample directories whose select_v2/operating_point.json holds the k.
+# parity: hf for LLM-jp (transformers' generate: the prompt is shared with training by construction,
+# so no parity check runs); parity_by names a system evaluated by the same code, template and base
+# model at the same commit whose jobs did check it (E15: the checks were not asked for in its jobs).
+prompt_fix: "0664741"  # the corrected evaluation prompt (2026-10-15); every sealing job must contain it
+systems:
+  E1: {uses: [H1, H6, J1-J3], miyabi: [test-e1p2-id, test-e1p2-ood, test-e1p2-temporal]}
+  E7:
+    uses: [H1, H2, H3, H6, H7, H8, J1-J3]
+    miyabi: [test-e7p2-id, test-e7p2-ood, test-e7p2-temporal, test-e7p2-pmr-id,
+             test-e8-e7p2-id-n8, test-e8-e7p2-ood-n8, test-e8-e7p2-temporal-n8, test-e8-e7p2-pmr-id-n8]
+    k: [e8_e7p2sfinal_calib_n8, e8_e7p2sfinal_pmr_calib_n8]
+  E14:
+    uses: [H2, H3, H5, H6, H7, H8]
+    miyabi: [test-e14p2-id, test-e14p2-ood, test-e14p2-temporal, test-e14p2-pmr-id,
+             test-e8-e14p2-id-n8, test-e8-e14p2-ood-n8, test-e8-e14p2-temporal-n8,
+             test-e8-e14p2-pmr-id-n8]
+    k: [e8_e14p2s600_calib_n8, e8_e14p2s600_pmr_calib_n8]
+  E14-300: {uses: [H4], miyabi: [test-e14p2s300-id, test-e8-e14p2s300-id-n8]}
+  E15: {uses: [H4], miyabi: [test-e15-id, test-e8-e15-id-n8], parity_by: E14-300}
+  E11: {uses: [H3], miyabi: [test-e11p2-id, test-e8-e11p2-id-n8], k: [e8_e11p2sfinal_calib_n8]}
+  E12: {uses: [H3], miyabi: [test-e12p2-id, test-e8-e12p2-id-n8], k: [e8_e12p2sfinal_calib_n8]}
+  G4: {uses: [J1-J3, base models], miyabi: [test-g4zs-id]}
+  G4-SFT:
+    uses: [J1-J3, base models]
+    miyabi: [test-g4sft-id, test-e8-g4sft-id-n8]
+    k: [e8_g4sfts1358_calib_n8]
+  G4-RL: {uses: [base models], miyabi: [test-g4rl-id, test-e8-g4rl-id-n8], k: [e8_g4rls300_calib_n8]}
+  Q35: {uses: [J1-J3, base models], miyabi: [test-q35zs-id]}
+  Q35-SFT:
+    uses: [J1-J3, base models]
+    miyabi: [test-q35sft-id, test-e8-q35sft-id-n8]
+    k: [e8_q35sfts1358_calib_n8]
+  Q35-RL: {uses: [base models], miyabi: [test-q35rl-id, test-e8-q35rl-id-n8], k: [e8_q35rls300_calib_n8]}
+  Q35-HF:
+    uses: [implementation check]
+    miyabi: [test-q35hf-id, test-e8-q35hf-id-n8]
+    k: [e8_q35hfs300_calib_n8]
+  LJ: {uses: [J1-J3, base models], miyabi: [test-ljzs-id], parity: hf}
+  LJ-SFT:
+    uses: [J1-J3, base models]
+    miyabi: [test-ljvlsft-id, test-e8-ljvlsftk0-id-n8]
+    k: [e8_ljvlsftk0s1358_calib_n8]
+    parity: hf
+  LJ-RL:
+    uses: [base models]
+    miyabi: [test-ljvlrl-id, test-e8-ljvlrl-id-n8]
+    k: [e8_ljvlrls300_calib_n8]
+    parity: hf
+  LC025: {uses: [J4], miyabi: [test-q35lc025-id]}
+  LC05: {uses: [J4], miyabi: [test-q35lc05-id]}
+  LC10: {uses: [J4], miyabi: [test-q35lc10-id]}
+  LC25: {uses: [J4], miyabi: [test-q35lc25-id]}
+  LC50: {uses: [J4], miyabi: [test-q35lc50-id]}
+  LC100: {uses: [J4], miyabi: [test-q35lc100-id]}
+  GPT61: {uses: [descriptive, JSCE (one value at the default effort)], mac: [test_gpt-6.1-sol_id, test_gpt-6.1-sol_core_temporal_ood]}
+  GPT61-high:
+    uses: [descriptive, JSCE]
+    mac: [test_gpt-6.1-sol-high_id, test_gpt-6.1-sol-high_core_temporal_ood]
+  ASTRA-high: {uses: [descriptive, JSCE], mac: [test_gpt-6-astra-high_id, test_gpt-6-astra-high_core_temporal_ood]}
+  OPUS-high:
+    uses: [descriptive, JSCE]
+    mac: [test_claude-opus-5-5-high_id, test_claude-opus-5-5-high_core_temporal_ood]
+  ARGON-high:
+    uses: [descriptive, JSCE]
+    mac: [test_gemini-4-argon-high_id, test_gemini-4-argon-high_core_temporal_ood]
+  FABLE-high:
+    uses: [descriptive, JSCE]
+    mac: [test_claude-fable-5-1-high_id, test_claude-fable-5-1-high_core_temporal_ood]

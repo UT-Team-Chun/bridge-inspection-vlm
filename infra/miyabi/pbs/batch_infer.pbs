@@ -1,0 +1,66 @@
+#!/bin/bash
+#PBS -q regular-g
+#PBS -l select=1
+#PBS -l walltime=04:00:00
+#PBS -W group_list=<PROJECT_GROUP>
+#PBS -N cgm-infer
+#PBS -j oe
+#PBS -o logs/
+# Batch inference (BF16 by default) under the job contract: zero-shot / SFT / RL evaluation and
+# candidate generation. Override with qsub -v, e.g.
+#   qsub -N cgm-e1-val -v ITEMS=data/v1/val/rows.jsonl,WORK=5000,EXP=runs/e1-val repo/infra/miyabi/pbs/batch_infer.pbs
+# Variables: ITEMS (rows JSONL, required), WORK (items, required), EXP (experiment dir that holds
+# checkpoints and outputs across chained jobs; default: this job's run dir), MODEL (default the
+# pinned BF16 base), CHUNK (64), N (1), TEMPERATURE (0), MAX_TOKENS (256), EXTRA (more flags),
+# ENGINE (vllm; hf runs cgm_ml.infer.batch_hf, for LLM-jp-4-VL, which vLLM does not run).
+# PARITY_TEMPLATE and PARITY_MODEL_TYPE (with EXTRA=--keep-prompt-ids N): after the run, check the
+# kept prompts against ms-swift's training template (cgm_ml.infer.prompt_parity) into
+# prompt_parity.txt; the summary line says parity=ok or parity=differ (the outputs stand either way).
+# The soft deadline stops 10 minutes before the walltime; resubmit with the same EXP to resume.
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+RUN=$PWD/runs/${PBS_JOBID%%.*}_${PBS_JOBNAME}; mkdir -p "$RUN"
+git -C repo rev-parse HEAD > "$RUN/commit.txt"
+export WT=$PWD/repo
+source "$WT/infra/miyabi/env/env_g.sh"
+: "${ITEMS:?set ITEMS}" "${WORK:?set WORK}"
+EXP=${EXP:-$RUN}; case $EXP in /*) ;; *) EXP=$PWD/$EXP ;; esac
+mkdir -p "$EXP"; echo "$EXP" > "$RUN/exp.txt"
+MODEL=${MODEL:-$CGM_BASE_BF16}
+# One EXP holds one model's outputs: a chained or repeated job resumes it, but a job with another
+# model would find it completed and leave the first model's outputs in place (2026-10-17: E14-600's
+# test-ID found E14-300's under the same EXP name). model.txt records the model on the first run.
+if [ -s "$EXP/model.txt" ] && [ "$(cat "$EXP/model.txt")" != "$MODEL" ]; then
+  echo "exit=2 phase=refused ($EXP holds the outputs of $(cat "$EXP/model.txt"), not $MODEL)" | tee "$RUN/summary.txt"
+  exit 2
+fi
+[ -s "$EXP/model.txt" ] || echo "$MODEL" > "$EXP/model.txt"
+WALLTIME_S=$(qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.walltime/ {split($2,t,":"); print t[1]*3600+t[2]*60+t[3]}')
+export CGM_DEADLINE_EPOCH=$(( $(date +%s) + ${WALLTIME_S:-14400} - 600 ))
+# shellcheck disable=SC2046  # one --input per adapter
+cgm_provenance "$RUN" "$EXP" MODEL,ITEMS,WORK,EXP,CHUNK,N,TEMPERATURE,MAX_TOKENS,ENGINE,EXTRA,PARITY_TEMPLATE,PARITY_MODEL_TYPE \
+  --input model="$MODEL" --input items="$ITEMS" $(cgm_adapter_inputs "${EXTRA:-}") \
+  || { echo "exit=6 phase=refused (no provenance)" | tee "$RUN/summary.txt"; exit 6; }
+nvidia-smi --query-gpu=timestamp,power.draw,memory.used --format=csv,noheader -l 1 > "$RUN/gpu_1hz.csv" &
+SMI=$!
+trap 'kill "$SMI" 2>/dev/null || true' EXIT
+
+status=0
+case ${ENGINE:-vllm} in vllm) MOD=cgm_ml.infer.batch ;; hf) MOD=cgm_ml.infer.batch_hf ;; *) echo "ENGINE=$ENGINE?"; exit 2 ;; esac
+python -m "$MOD" \
+  --job-id "$(basename "$EXP")" --kind batch_item --work-units "$WORK" --chunk-units "${CHUNK:-64}" \
+  --status-file "$EXP/status.json" --checkpoint-dir "$EXP/ckpt" --resume-from "$EXP/ckpt" \
+  --resume-policy if-present --workload-id cgm-infer --require-cuda \
+  --model "$MODEL" --items "$ITEMS" --out-dir "$EXP/out" \
+  --n "${N:-1}" --temperature "${TEMPERATURE:-0}" --max-tokens "${MAX_TOKENS:-256}" \
+  ${EXTRA:-} > "$RUN/infer.log" 2>&1 || status=$?
+parity=
+if [ -n "${PARITY_TEMPLATE:-}" ] && [ -s "$EXP/out/prompt_ids.jsonl" ]; then
+  parity=ok
+  python -m cgm_ml.infer.prompt_parity --model "$MODEL" --model-type "${PARITY_MODEL_TYPE:?set PARITY_MODEL_TYPE}" \
+    --template "$PARITY_TEMPLATE" --items "$ITEMS" --prompt-ids "$EXP/out/prompt_ids.jsonl" \
+    > "$RUN/prompt_parity.txt" 2>&1 || parity=differ
+  parity=" parity=$parity"
+fi
+echo "exit=$status phase=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null)$parity" | tee "$RUN/summary.txt"
+exit "$status"

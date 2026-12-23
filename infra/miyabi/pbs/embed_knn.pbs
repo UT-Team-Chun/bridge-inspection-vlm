@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -q regular-g
+#PBS -l select=1
+#PBS -l walltime=02:00:00
+#PBS -W group_list=<PROJECT_GROUP>
+#PBS -N cgm-embed
+#PBS -j oe
+#PBS -o logs/
+# E4's retrieval (pre-registration change log, 2026-10-22): SigLIP 2 image embeddings of the
+# training photos and of the evaluation photos, then each evaluation photo's 8 nearest training
+# photos (cgm_ml.infer.embed). Writes $EXP/{train,<split>}.npz and $EXP/knn_<split>.jsonl.
+#   qsub -v EXP=runs/e4-knn,SPLITS="val test_id" repo/infra/miyabi/pbs/embed_knn.pbs
+# Variables: EXP (required), SPLITS (default "val test_id"), MODEL (default the cached
+# google/siglip2-so400m-patch14-384), K (8).
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+RUN=$PWD/runs/${PBS_JOBID%%.*}_${PBS_JOBNAME}; mkdir -p "$RUN"
+git -C repo rev-parse HEAD > "$RUN/commit.txt"
+export WT=$PWD/repo
+source "$WT/infra/miyabi/env/env_g.sh"
+: "${EXP:?set EXP}"
+case $EXP in /*) ;; *) EXP=$PWD/$EXP ;; esac
+mkdir -p "$EXP"; echo "$EXP" > "$RUN/exp.txt"
+V=$PWD/data/inspection_vlm/v1
+MODEL=${MODEL:-google/siglip2-so400m-patch14-384}
+cgm_provenance "$RUN" "$EXP" EXP,SPLITS,MODEL,K --input train="$V/train/rows.jsonl" \
+  || { echo "exit=6 phase=refused (no provenance)" | tee "$RUN/summary.txt"; exit 6; }
+nvidia-smi --query-gpu=timestamp,power.draw,memory.used --format=csv,noheader -l 1 > "$RUN/gpu_1hz.csv" &
+SMI=$!
+trap 'kill "$SMI" 2>/dev/null || true' EXIT
+# A subshell outside any || list, so that set -e stops it at the first failure (inside `{ } || x`
+# bash ignores -e, and job 3672432 went on to embed every split after the first save failed).
+set +e
+(
+  set -e
+  [ -s "$EXP/train.npz" ] || python -m cgm_ml.infer.embed embed --model "$MODEL" --rows "$V/train/rows.jsonl" --out "$EXP/train.npz"
+  for split in ${SPLITS:-val test_id}; do
+    [ -s "$EXP/$split.npz" ] || python -m cgm_ml.infer.embed embed --model "$MODEL" --rows "$V/$split/rows.jsonl" --out "$EXP/$split.npz"
+    python -m cgm_ml.infer.embed knn --query "$EXP/$split.npz" --index "$EXP/train.npz" --k "${K:-8}" --out "$EXP/knn_$split.jsonl"
+  done
+) > "$RUN/embed.log" 2>&1
+status=$?
+set -e
+echo "exit=$status" | tee "$RUN/summary.txt"
+exit "$status"

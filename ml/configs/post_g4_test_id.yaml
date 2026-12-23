@@ -1,0 +1,109 @@
+# The comparisons added after G4 (pre-registration change log 2026-10-22, exploratory), on test-ID:
+# the zero-shot prompt variants (E2 the manual's guide, E3 thinking up to 2,048 tokens, E4 eight
+# similar training records), Claude Opus 5.5 with and without the manual's guide, and E7 and E14 on
+# the photographs without an inspection board / without one that names the answer; the vote of the
+# eight retrieved records (no VLM, change log 2026-10-23) as E4's baseline. Systems whose outputs
+# are not in yet are left out of the list until they are. k is calib's (§4.1).
+#   cd ml && PYTHONPATH=src:../alg uv run --group report python -m cgm_ml.eval.progress \
+#       --config configs/post_g4_test_id.yaml --out ../docs/research/measurements/oes2027_post_g4/test_id --no-figures
+title: OES 2027, the comparisons added after G4 (test-ID)
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/test_id/rows.jsonl
+  NOBB: export/test_id/rows_nobb.jsonl
+  NOANS: export/test_id/rows_noans.jsonl
+groups:
+  knn: test-ID・似た学習用の写真 8 枚の記録の多数決（VLM なし）との対
+  opus: Claude Opus 5.5 に要領の表を渡す（表なしとの対）
+  zs: test-ID・学習前の prompt の変種と商用モデル
+  nobb: test-ID・黒板の写る写真を除く
+  noans: test-ID・黒板に損傷や程度が書かれた写真を除く
+baselines:
+  knn: KNN-base
+  zs: E1
+  nobb: E7-nobb
+  opus: OPUS-base
+  noans: E7-noans
+systems:
+- id: E1
+  label: E1 zero-shot
+  outputs: eval/test-e1p2-id/outputs.jsonl
+  group: zs
+- id: E2
+  label: E2 zero-shot + the manual's guide
+  outputs: eval/test-e2-id/outputs.jsonl
+  group: zs
+- id: E3
+  label: E3 zero-shot + thinking (2,048 tokens)
+  outputs: eval/test-e3-id/outputs.jsonl
+  group: zs
+- id: E4
+  label: E4 zero-shot + eight similar training records
+  outputs: eval/test-e4-id/outputs.jsonl
+  group: zs
+- id: KNN
+  label: Vote of the eight similar training records (no VLM)
+  outputs: eval/e0-knn-test_id/outputs.jsonl
+  group: zs
+- id: OPUS
+  label: Claude Opus 5.5 high
+  outputs: eval/test_claude-opus-5-5-high_id/outputs.jsonl
+  group: zs
+- id: OPUS-E2
+  label: Claude Opus 5.5 high + the manual's guide
+  outputs: eval/test_claude-opus-5-5-high-e2_id/outputs.jsonl
+  group: zs
+- id: E7-nobb
+  label: E7 SFT, no board
+  outputs: eval/test-e7p2-id/outputs.jsonl
+  samples: eval/test-e8-e7p2-id-n8/outputs.jsonl
+  k: 2
+  restrict_to: NOBB
+  group: nobb
+- id: E14-nobb
+  label: E14 RL 600, no board
+  outputs: eval/test-e14p2-id/outputs.jsonl
+  samples: eval/test-e8-e14p2-id-n8/outputs.jsonl
+  k: 1
+  restrict_to: NOBB
+  group: nobb
+- id: E7-noans
+  label: E7 SFT, no board naming the answer
+  outputs: eval/test-e7p2-id/outputs.jsonl
+  samples: eval/test-e8-e7p2-id-n8/outputs.jsonl
+  k: 2
+  restrict_to: NOANS
+  group: noans
+- id: E14-noans
+  label: E14 RL 600, no board naming the answer
+  outputs: eval/test-e14p2-id/outputs.jsonl
+  samples: eval/test-e8-e14p2-id-n8/outputs.jsonl
+  k: 1
+  restrict_to: NOANS
+  group: noans
+- id: OPUS-base
+  label: Claude Opus 5.5 high (no guide)
+  outputs: eval/test_claude-opus-5-5-high_id/outputs.jsonl
+  group: opus
+- id: OPUS-E2-pair
+  label: Claude Opus 5.5 high + the manual's guide
+  outputs: eval/test_claude-opus-5-5-high-e2_id/outputs.jsonl
+  group: opus
+- id: KNN-base
+  label: Vote of the eight similar training records (no VLM)
+  outputs: eval/e0-knn-test_id/outputs.jsonl
+  group: knn
+- id: E4-knn
+  label: E4 zero-shot + eight similar training records
+  outputs: eval/test-e4-id/outputs.jsonl
+  group: knn
+- id: E7-knn
+  label: E7 SFT
+  outputs: eval/test-e7p2-id/outputs.jsonl
+  group: knn
+- id: E14-knn
+  label: E14 RL 600
+  outputs: eval/test-e14p2-id/outputs.jsonl
+  group: knn

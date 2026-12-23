@@ -1,0 +1,77 @@
+# The base models side by side on val (python -m cgm_ml.eval.progress): before training, with the
+# closed models for scale; after SFT on the same data with E7's recipe; after the same GRPO (E14's
+# full reward, 300 steps) on top of each SFT. Corrected prompt (p2) for the open models.
+# Exploratory (pre-registration change log, 2026-10-15). `stages` gives each base model's SFT effect
+# (zero-shot to SFT) and RL effect (SFT to SFT+RL), paired on the same photos; the groups give
+# paired differences against Qwen3.8-27B zero-shot (E1) and Qwen3.8-27B SFT (E7).
+title: "Base-model comparison (val)"
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/val/rows.jsonl
+groups:
+  zs: "val・写真＋部材（PM）、学習前のモデル（差は Qwen3.8-27B のゼロショットとの比較）"
+  sft: "val・写真＋部材（PM）、同じデータと手順で SFT した後と、その上に同じ RL（差は Qwen3.8-27B の SFT、E7 との比較）"
+baselines:
+  zs: E1
+  sft: E7
+systems:
+  - {id: E1, label: "Qwen3.8-27B", outputs: eval/e1p2_stepfinal_val/outputs.jsonl, group: zs}
+  - {id: G4, label: "Gemma 4 31B", outputs: eval/g4_zs_val_p2/outputs.jsonl, group: zs}
+  - {id: Q35, label: "Qwen3.5-9B", outputs: eval/q35_9b_zs_val_p2/outputs.jsonl, group: zs}
+  - {id: LJ, label: "LLM-jp-4-VL-9B", outputs: eval/ljvl_zs_val/outputs.jsonl, group: zs}
+  - {id: GPT61, label: "GPT-6.1 Sol", outputs: eval/gpt-6.1-sol_val/outputs.jsonl, group: zs}
+  - {id: GPT56, label: "GPT-5.6-sol", outputs: eval/gpt-5.6-sol_val/outputs.jsonl, group: zs}
+  # the closed models at reasoning effort high (2026-10-21)
+  - {id: GPT61-high, label: "GPT-6.1 Sol (high)", outputs: eval/gpt-6.1-sol-high_val/outputs.jsonl, group: zs}
+  - {id: ASTRA, label: "GPT-6 Astra (high)", outputs: eval/gpt-6-astra-high_val/outputs.jsonl, group: zs}
+  - {id: OPUS, label: "Claude Opus 5.5 (high)", outputs: eval/claude-opus-5-5-high_val/outputs.jsonl, group: zs}
+  - {id: FABLE, label: "Claude Fable 5.1 (high)", outputs: eval/claude-fable-5-1-high_val/outputs.jsonl, group: zs}
+  - {id: ARGON, label: "Gemini 4 Argon (high)", outputs: eval/gemini-4-argon-high_val/outputs.jsonl, group: zs}
+  - {id: E7, label: "Qwen3.8-27B SFT (E7)", outputs: eval/e7p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e7p2sfinal_val_n8/outputs.jsonl, k: 2, group: sft}
+  - {id: G4-SFT, label: "Gemma 4 31B SFT", outputs: eval/g4sft_step1358_val/outputs.jsonl,
+     samples: eval/e8_g4sfts1358_val_n8/outputs.jsonl, k: 3, group: sft}  # k from calib (2026-10-18)
+  - {id: Q35-SFT, label: "Qwen3.5-9B SFT", outputs: eval/q35sft_step1358_val/outputs.jsonl,
+     samples: eval/e8_q35sfts1358_val_n8/outputs.jsonl, k: 2, group: sft}  # k from calib (2026-10-18)
+  - {id: LJ-SFT, label: "LLM-jp-4-VL-9B SFT", outputs: eval/ljvlsft_step1358_val/outputs.jsonl,
+     samples: eval/e8_ljvlsftk0s1358_val_n8/outputs.jsonl, k: 1, group: sft}
+    # 8 samples without top-k, as vLLM samples the other systems (the first run sampled from the
+    # top 50 tokens, transformers' default); k from calib again (2026-10-19), still 1
+  - {id: E14-300, label: "Qwen3.8-27B SFT+RL 300 steps (E14)", outputs: eval/e14p2_step300_val/outputs.jsonl,
+     samples: eval/e8_e14p2s300_val_n8/outputs.jsonl, group: sft}  # no calib run: k on val
+  - {id: Q35-RL, label: "Qwen3.5-9B SFT+RL 300 steps (E23)", outputs: eval/q35rl_step300_val/outputs.jsonl,
+     samples: eval/e8_q35rls300_val_n8/outputs.jsonl, k: 1, group: sft}  # k from calib (2026-10-18)
+  - {id: G4-RL, label: "Gemma 4 31B SFT+RL 300 steps (E22)", outputs: eval/g4rl_step300_val/outputs.jsonl,
+     samples: eval/e8_g4rls300_val_n8/outputs.jsonl, k: 2, group: sft}  # k from calib (2026-10-19)
+  - {id: LJ-RL, label: "LLM-jp-4-VL-9B SFT+RL 300 steps (E24)", outputs: eval/ljvlrl_step300_val/outputs.jsonl,
+     samples: eval/e8_ljvlrls300_val_n8/outputs.jsonl, k: 1, group: sft}
+    # GRPO re-implemented on transformers (cgm_ml.train.grpo_hf) with E23's settings: ms-swift and vLLM
+    # cannot run this model; k from calib (2026-10-20)
+  - {id: E14, label: "Qwen3.8-27B SFT+RL (E14-600)", outputs: eval/e14p2_step600_val/outputs.jsonl,
+     samples: eval/e8_e14p2s600_val_n8/outputs.jsonl, k: 1, group: sft}
+figures:
+  - name: base_models_zero_shot
+    title: "open models and closed models, no training"
+    kind: bars
+    x: [E1, G4, Q35, LJ, GPT61, GPT56]
+    references: [E7]
+  - name: base_models_sft
+    title: "after SFT (same data and recipe as E7)"
+    kind: bars
+    x: [E7, G4-SFT, Q35-SFT, LJ-SFT]
+    references: [E14]
+curves: [E7, E14-300, G4-SFT, G4-RL, Q35-SFT, Q35-RL, LJ-SFT, LJ-RL]
+stages:
+  names: [zero-shot, SFT, "SFT+RL (300 steps)"]
+  effects: [SFT effect, RL effect]
+  rows:
+    - {label: "Qwen3.8-27B", systems: [E1, E7, E14-300]}
+    - {label: "Gemma 4 31B", systems: [G4, G4-SFT, G4-RL]}
+    - {label: "Qwen3.5-9B", systems: [Q35, Q35-SFT, Q35-RL]}
+    - {label: "LLM-jp-4-VL-9B", systems: [LJ, LJ-SFT, LJ-RL]}
+  references: [GPT61]
+  note: >-
+    RL はどの土台も同じ設定の GRPO を 300 step（Qwen3.8-27B は 600 step 回した E14 の 300 step の時点の値。600 step の値は下の表）。
+    LLM-jp-4-VL-9B は ms-swift と vLLM が使えないので、同じ設定を transformers で書き直した GRPO（cgm_ml.train.grpo_hf）で回した。

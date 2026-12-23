@@ -1,0 +1,37 @@
+# How many answers move between runs of the same model (FP8 deployment, pre-registration change log
+# 2026-10-22, exploratory): BF16 against FP8 on the same GPU (quantization alone), FP8 on two GPUs
+# (the GPU alone, same quantization and kernel) and the deployment (FP8 on a 48 GB card against the
+# main table's BF16 runs), on test-ID, greedy.
+#   cd ml && PYTHONPATH=src:../alg uv run python -m cgm_ml.eval.same_answers \
+#       --config configs/same_answers.yaml --out ../docs/research/measurements/oes2027_fp8/same_answers.json
+root: ../../data/derived/inspection_vlm/v1
+items: export/test_id/rows.jsonl
+pairs:
+- id: e14-quant
+  label: E14, GH200, BF16 vs FP8
+  a: eval/test-e14p2-id/outputs.jsonl
+  b: eval/test-e14fp8tri-id/outputs.jsonl
+- id: e14-gpu
+  label: E14, FP8, GH200 vs RTX PRO 5000
+  a: eval/test-e14fp8tri-id/outputs.jsonl
+  b: eval/fp8-e14-tid/outputs.jsonl
+- id: e14-deploy
+  label: E14, BF16 on GH200 vs FP8 on RTX PRO 5000
+  a: eval/test-e14p2-id/outputs.jsonl
+  b: eval/fp8-e14-tid/outputs.jsonl
+- id: e7-deploy
+  label: E7, BF16 on GH200 vs FP8 on RTX PRO 5000
+  a: eval/test-e7p2-id/outputs.jsonl
+  b: eval/fp8-e7-tid/outputs.jsonl
+- id: e1-deploy
+  label: E1, BF16 on GH200 vs FP8 on RTX PRO 5000
+  a: eval/test-e1p2-id/outputs.jsonl
+  b: eval/fp8-e1-tid/outputs.jsonl
+- id: e7-seed
+  label: E7, seed 1 vs seed 2 (BF16, GH200)
+  a: eval/test-e7p2-id/outputs.jsonl
+  b: eval/test-e7s2-id/outputs.jsonl
+- id: e14-seed
+  label: E14, seed 1 vs seed 2 (BF16, GH200)
+  a: eval/test-e14p2-id/outputs.jsonl
+  b: eval/test-e14s2-id/outputs.jsonl

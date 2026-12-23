@@ -1,0 +1,54 @@
+# Generated from jsce_val.yaml by infra/repro/make_test_configs.py; do not edit.
+# The same systems on test-ID: val outputs replaced by their sealed test outputs
+# (fetched after G4), val items by test-ID's, val-only systems dropped.
+title: 和文誌の分析：誤りの重なりと所在（test-ID）
+root: ../../data/derived/inspection_vlm/v1
+items: export/test_id/rows.jsonl
+n_boot: 2000
+margin: 0.02
+min_support: 50
+baseline: E7
+groups:
+  学習前:
+    E1: eval/test-e1p2-id/outputs.jsonl
+    G4: eval/test-g4zs-id/outputs.jsonl
+    Q35: eval/test-q35zs-id/outputs.jsonl
+    LJ: eval/test-ljzs-id/outputs.jsonl
+  SFT の後:
+    E7: eval/test-e7p2-id/outputs.jsonl
+    G4-SFT: eval/test-g4sft-id/outputs.jsonl
+    Q35-SFT: eval/test-q35sft-id/outputs.jsonl
+    LJ-SFT: eval/test-ljvlsft-id/outputs.jsonl
+labels:
+  E1: Qwen3.8-27B
+  G4: Gemma 4 31B
+  Q35: Qwen3.5-9B
+  LJ: LLM-jp-4-VL-9B
+  E7: Qwen3.8-27B
+  G4-SFT: Gemma 4 31B
+  Q35-SFT: Qwen3.5-9B
+  LJ-SFT: LLM-jp-4-VL-9B
+review_order:
+- 支承部の機能障害
+- 沈下・移動・傾斜
+- 破断
+- 変色・劣化
+- ゆるみ・脱落
+- 漏水・滞水
+- 防食機能の劣化
+- 変形・欠損
+- 漏水・遊離石灰
+- 補修・補強材の損傷
+- その他
+- 遊間の異常
+- 土砂詰まり
+- うき
+- 腐食
+- 路面の凹凸
+- 剥離・鉄筋露出
+- 床版ひびわれ
+- 舗装の異常
+- 洗掘
+- 亀裂
+- ひびわれ
+- 損傷なし

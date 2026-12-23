@@ -1,0 +1,73 @@
+# RL against its own SFT on each base model, and the selection that keeps the greedy answer's damage
+# type (pre-registration change log 2026-10-24, exploratory; H1-H8 unchanged). Test-ID for the
+# comparisons, calib for the type-keeping rule's k (choose_k at alpha). The plain rule's k is
+# calib's registered operating point (eval/e8_*_calib_n8/select_v2/operating_point.json).
+# E14-300 has no calib run, so it enters the RL comparison only.
+#   cd ml && PYTHONPATH=src:../alg uv run --group dev python -m cgm_ml.eval.rl_models \
+#       --config configs/rl_models_test_id.yaml --out ../docs/research/measurements/oes2027_rl_models
+title: RL against its own SFT on four base models, and type-keeping selection (test-ID)
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 10000
+items:
+  test: export/test_id/rows.jsonl
+  calib: export/calib/rows.jsonl
+labels:
+  E7: SFT
+  E14-300: SFT+RL 300 steps
+  E14: SFT+RL 600 steps
+  G4-SFT: SFT
+  G4-RL: SFT+RL 300 steps
+  Q35-SFT: SFT
+  Q35-RL: SFT+RL 300 steps
+  LJ-SFT: SFT
+  LJ-RL: SFT+RL 300 steps
+systems:
+  E7:
+    greedy: {test: eval/test-e7p2-id/outputs.jsonl, calib: eval/e7p2_stepfinal_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-e7p2-id-n8/outputs.jsonl, calib: eval/e8_e7p2sfinal_calib_n8/outputs.jsonl}
+    k: 2
+  E14-300:
+    greedy: {test: eval/test-e14p2s300-id/outputs.jsonl}
+    samples: {test: eval/test-e8-e14p2s300-id-n8/outputs.jsonl}
+  E14:
+    greedy: {test: eval/test-e14p2-id/outputs.jsonl, calib: eval/e14p2_step600_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-e14p2-id-n8/outputs.jsonl, calib: eval/e8_e14p2s600_calib_n8/outputs.jsonl}
+    k: 1
+  G4-SFT:
+    greedy: {test: eval/test-g4sft-id/outputs.jsonl, calib: eval/g4sft_step1358_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-g4sft-id-n8/outputs.jsonl, calib: eval/e8_g4sfts1358_calib_n8/outputs.jsonl}
+    k: 3
+  G4-RL:
+    greedy: {test: eval/test-g4rl-id/outputs.jsonl, calib: eval/g4rl_step300_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-g4rl-id-n8/outputs.jsonl, calib: eval/e8_g4rls300_calib_n8/outputs.jsonl}
+    k: 2
+  Q35-SFT:
+    greedy: {test: eval/test-q35sft-id/outputs.jsonl, calib: eval/q35sft_step1358_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-q35sft-id-n8/outputs.jsonl, calib: eval/e8_q35sfts1358_calib_n8/outputs.jsonl}
+    k: 2
+  Q35-RL:
+    greedy: {test: eval/test-q35rl-id/outputs.jsonl, calib: eval/q35rl_step300_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-q35rl-id-n8/outputs.jsonl, calib: eval/e8_q35rls300_calib_n8/outputs.jsonl}
+    k: 1
+  LJ-SFT:
+    greedy: {test: eval/test-ljvlsft-id/outputs.jsonl, calib: eval/ljvlsft_step1358_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-ljvlsftk0-id-n8/outputs.jsonl, calib: eval/e8_ljvlsftk0s1358_calib_n8/outputs.jsonl}
+    k: 1
+  LJ-RL:
+    greedy: {test: eval/test-ljvlrl-id/outputs.jsonl, calib: eval/ljvlrl_step300_calib/outputs.jsonl}
+    samples: {test: eval/test-e8-ljvlrl-id-n8/outputs.jsonl, calib: eval/e8_ljvlrls300_calib_n8/outputs.jsonl}
+    k: 1
+models:
+- label: Qwen3.8-27B
+  sft: E7
+  rl: [E14-300, E14]
+- label: Gemma 4 31B
+  sft: G4-SFT
+  rl: [G4-RL]
+- label: Qwen3.5-9B
+  sft: Q35-SFT
+  rl: [Q35-RL]
+- label: LLM-jp-4-VL-9B
+  sft: LJ-SFT
+  rl: [LJ-RL]

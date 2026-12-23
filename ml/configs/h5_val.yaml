@@ -1,0 +1,44 @@
+# H5 on val: the dry run of the test's procedure (python -m cgm_ml.eval.h5; G4 condition 4). The same
+# as h5_test.yaml but for the paths: val's photographs and outputs instead of eval-core's test-ID part.
+#   cd ml && direnv exec .. env PYTHONPATH=src:../alg uv run --offline python -m cgm_ml.eval.h5 \
+#       --config configs/h5_val.yaml --out ../docs/research/measurements/oes2027_h5/val \
+#       --records ../data/derived/inspection_vlm/v1/eval/h5/val_records.json
+# The judges send text only (the inspector's record and the two systems' records, never a photo);
+# approved by the user on 2026-10-21 (Claude Opus 5.5 as the primary judge, effort high). Their
+# validations on val (pre-registration §6, infra/judge/h5_validate_val.sh) give the dimensions read.
+title: "H5 on val (the dry run of the test's procedure)"
+root: ../../data/derived/inspection_vlm/v1
+items: export/val/rows.jsonl
+subset: {}
+n_boot: 10000
+workers: 8
+E14: {greedy: eval/e14p2_step600_val/outputs.jsonl, samples: eval/e8_e14p2s600_val_n8/outputs.jsonl,
+      k: eval/e8_e14p2s600_calib_n8/select_v2/operating_point.json}
+E7: {greedy: eval/e7p2_stepfinal_val/outputs.jsonl}
+judges:
+  - name: claude-opus-5-5
+    primary: true
+    provider: anthropic
+    base_url: https://api.anthropic.com/v1
+    allow_external: true
+    effort: high
+    max_tokens: 8192
+    price_in: 4
+    price_out: 20
+    max_usd: 100  # the judge and the fact extractor together
+    cache: eval/judge_cache/claude-opus-5-5
+    validation: ../../docs/research/measurements/oes2027_judge/val/claude-opus-5-5/judge_meta_pairwise.json
+  - name: gpt-6-astra
+    provider: openai-api
+    base_url: https://api.openai.com/v1
+    allow_external: true
+    effort: high
+    max_tokens: 8192
+    price_in: 10
+    price_out: 50
+    max_usd: 120
+    cache: eval/judge_cache/gpt-6-astra
+    validation: ../../docs/research/measurements/oes2027_judge/val/gpt-6-astra/judge_meta_pairwise.json
+facts: claude-opus-5-5
+# E14's greedy records against E7's too (descriptive; added after the val dry run, 2026-10-21)
+greedy_too: true

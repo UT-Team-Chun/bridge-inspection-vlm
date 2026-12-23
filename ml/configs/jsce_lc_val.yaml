@@ -1,0 +1,29 @@
+# The JSCE paper's J4 on val (python -m cgm_ml.eval.progress): Qwen3.5-9B trained with E7's recipe
+# on 2.5-100% of the SFT rows (sft.pbs FRACTION, seed 0: nested by row-id hash; Miyabi, 2026-10-20,
+# infra/miyabi/submit_sft_chain.sh). Paired differences against the 100% run on the same photos;
+# the 100% run trained on onprem-k8s' gpu48-node (E23's SFT) for reference. Greedy answers only.
+#   cd ml && PYTHONPATH=src:../alg uv run --group report python -m cgm_ml.eval.progress \
+#       --config configs/jsce_lc_val.yaml --out ../docs/research/measurements/jsce/val/lc
+title: "Qwen3.5-9B: how accuracy grows with the records (val)"
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/val/rows.jsonl
+groups:
+  lc: "val・写真＋部材（PM）、Qwen3.5-9B を学習の行の一部で SFT（差は 100% との比較）"
+baselines:
+  lc: LC100
+systems:
+  - {id: LC025, label: "2.5% (1,034 rows)", outputs: eval/q35lc025_step33_val/outputs.jsonl, group: lc}
+  - {id: LC05, label: "5% (2,118 rows)", outputs: eval/q35lc05_step67_val/outputs.jsonl, group: lc}
+  - {id: LC10, label: "10% (4,319 rows)", outputs: eval/q35lc10_step135_val/outputs.jsonl, group: lc}
+  - {id: LC25, label: "25% (10,797 rows)", outputs: eval/q35lc25_step338_val/outputs.jsonl, group: lc}
+  - {id: LC50, label: "50% (21,729 rows)", outputs: eval/q35lc50_step680_val/outputs.jsonl, group: lc}
+  - {id: LC100, label: "100% (43,429 rows)", outputs: eval/q35lc100_step1358_val/outputs.jsonl, group: lc}
+  - {id: Q35-SFT, label: "100% (43,429 rows), trained on gpu48-node (E23's SFT)", outputs: eval/q35sft_step1358_val/outputs.jsonl, group: lc}
+figures:
+  - name: learning_curve
+    title: "records used for SFT (Qwen3.5-9B, E7's recipe)"
+    x: [LC025, LC05, LC10, LC25, LC50, LC100]
+    references: [Q35-SFT]

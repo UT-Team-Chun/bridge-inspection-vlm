@@ -1,0 +1,42 @@
+# The main damages one at a time (python -m cgm_ml.eval.main_damages; JSCE paper, after G4 at the
+# co-author's request, pre-registration change log 2026-10-25). The same outputs as shared_errors_val.yaml;
+# val only checks that it runs, main_damages_test_id.yaml is the paper's.
+title: "主要な損傷ごとの分析（val）"
+root: ../../data/derived/inspection_vlm/v1
+items: export/val/rows.jsonl
+n_boot: 2000
+min_member: 30
+blackboard: eval/bb-val/outputs.jsonl
+types:
+  - 床版ひびわれ
+  - 腐食
+  - 亀裂
+fine_tuned: [E7, G4-SFT, Q35-SFT, LJ-SFT]
+systems:
+  E7: eval/e7p2_stepfinal_val/outputs.jsonl
+  G4-SFT: eval/g4sft_step1358_val/outputs.jsonl
+  Q35-SFT: eval/q35sft_step1358_val/outputs.jsonl
+  LJ-SFT: eval/ljvlsft_step1358_val/outputs.jsonl
+  E1: eval/e1p2_stepfinal_val/outputs.jsonl
+  G4: eval/g4_zs_val_p2/outputs.jsonl
+  Q35: eval/q35_9b_zs_val_p2/outputs.jsonl
+  LJ: eval/ljvl_zs_val/outputs.jsonl
+  GPT61-high: eval/gpt-6.1-sol-high_val/outputs.jsonl
+  ASTRA: eval/gpt-6-astra-high_val/outputs.jsonl
+  OPUS: eval/claude-opus-5-5-high_val/outputs.jsonl
+  FABLE: eval/claude-fable-5-1-high_val/outputs.jsonl
+  ARGON: eval/gemini-4-argon-high_val/outputs.jsonl
+labels:
+  E7: Qwen3.8-27B（SFT の後）
+  G4-SFT: Gemma 4 31B（SFT の後）
+  Q35-SFT: Qwen3.5-9B（SFT の後）
+  LJ-SFT: LLM-jp-4-VL-9B（SFT の後）
+  E1: Qwen3.8-27B（学習前）
+  G4: Gemma 4 31B（学習前）
+  Q35: Qwen3.5-9B（学習前）
+  LJ: LLM-jp-4-VL-9B（学習前）
+  GPT61-high: GPT-6.1 Sol
+  ASTRA: GPT-6 Astra
+  OPUS: Claude Opus 5.5
+  FABLE: Claude Fable 5.1
+  ARGON: Gemini 4 Argon

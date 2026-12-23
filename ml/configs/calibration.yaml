@@ -1,0 +1,23 @@
+# Calibration and risk-coverage from the 8 samples (python -m cgm_ml.eval.calibration; plan R-4 (h),
+# added after G4 as an exploratory description: pre-registration change log 2026-10-22). E7 and E14
+# at their final checkpoints, the corrected prompt (p2), on val, calib and the in-distribution test.
+#   cd ml && PYTHONPATH=src:../alg uv run python -m cgm_ml.eval.calibration \
+#       --config configs/calibration.yaml --out ../docs/research/measurements/oes2027_calibration
+root: ../../data/derived/inspection_vlm/v1
+n_boot: 2000
+splits:
+  val:
+    items: export/val/rows.jsonl
+    systems:
+      E7: {greedy: eval/e7p2_stepfinal_val/outputs.jsonl, samples: eval/e8_e7p2sfinal_val_n8/outputs.jsonl}
+      E14: {greedy: eval/e14p2_step600_val/outputs.jsonl, samples: eval/e8_e14p2s600_val_n8/outputs.jsonl}
+  calib:
+    items: export/calib/rows.jsonl
+    systems:
+      E7: {greedy: eval/e7p2_stepfinal_calib/outputs.jsonl, samples: eval/e8_e7p2sfinal_calib_n8/outputs.jsonl}
+      E14: {greedy: eval/e14p2_step600_calib/outputs.jsonl, samples: eval/e8_e14p2s600_calib_n8/outputs.jsonl}
+  test_id:
+    items: export/test_id/rows.jsonl
+    systems:
+      E7: {greedy: eval/test-e7p2-id/outputs.jsonl, samples: eval/test-e8-e7p2-id-n8/outputs.jsonl}
+      E14: {greedy: eval/test-e14p2-id/outputs.jsonl, samples: eval/test-e8-e14p2-id-n8/outputs.jsonl}

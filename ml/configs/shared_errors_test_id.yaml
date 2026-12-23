@@ -1,0 +1,37 @@
+# Untrained models on the photographs every fine-tuned model gets wrong (python -m
+# cgm_ml.eval.shared_errors; exploratory, pre-registration change log 2026-10-24, after the JSCE
+# co-author's review). The same outputs as jsce_test_id.yaml and base_models_test_id.yaml (test-ID);
+# run once, after the val check (shared_errors_val.yaml).
+title: "学習していないモデルは、SFT の後の 4 つがそろって誤る写真でも誤るか（test-ID）"
+root: ../../data/derived/inspection_vlm/v1
+items: export/test_id/rows.jsonl
+n_boot: 2000
+reference:
+  E7: eval/test-e7p2-id/outputs.jsonl
+  G4-SFT: eval/test-g4sft-id/outputs.jsonl
+  Q35-SFT: eval/test-q35sft-id/outputs.jsonl
+  LJ-SFT: eval/test-ljvlsft-id/outputs.jsonl
+others:
+  E1: eval/test-e1p2-id/outputs.jsonl
+  G4: eval/test-g4zs-id/outputs.jsonl
+  Q35: eval/test-q35zs-id/outputs.jsonl
+  LJ: eval/test-ljzs-id/outputs.jsonl
+  GPT61-high: eval/test_gpt-6.1-sol-high_id/outputs.jsonl
+  ASTRA: eval/test_gpt-6-astra-high_id/outputs.jsonl
+  OPUS: eval/test_claude-opus-5-5-high_id/outputs.jsonl
+  FABLE: eval/test_claude-fable-5-1-high_id/outputs.jsonl
+  ARGON: eval/test_gemini-4-argon-high_id/outputs.jsonl
+labels:
+  E7: Qwen3.8-27B（SFT の後）
+  G4-SFT: Gemma 4 31B（SFT の後）
+  Q35-SFT: Qwen3.5-9B（SFT の後）
+  LJ-SFT: LLM-jp-4-VL-9B（SFT の後）
+  E1: Qwen3.8-27B（学習前）
+  G4: Gemma 4 31B（学習前）
+  Q35: Qwen3.5-9B（学習前）
+  LJ: LLM-jp-4-VL-9B（学習前）
+  GPT61-high: GPT-6.1 Sol
+  ASTRA: GPT-6 Astra
+  OPUS: Claude Opus 5.5
+  FABLE: Claude Fable 5.1
+  ARGON: Gemini 4 Argon

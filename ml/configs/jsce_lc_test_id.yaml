@@ -1,0 +1,54 @@
+# Generated from jsce_lc_val.yaml by infra/repro/make_test_configs.py; do not edit.
+# The same systems on test-ID: val outputs replaced by their sealed test outputs
+# (fetched after G4), val items by test-ID's, val-only systems dropped.
+title: 'Qwen3.5-9B: how accuracy grows with the records (test-ID)'
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/test_id/rows.jsonl
+groups:
+  lc: test-ID・写真＋部材（PM）、Qwen3.5-9B を学習の行の一部で SFT（差は 100% との比較）
+baselines:
+  lc: LC100
+systems:
+- id: LC025
+  label: 2.5% (1,034 rows)
+  outputs: eval/test-q35lc025-id/outputs.jsonl
+  group: lc
+- id: LC05
+  label: 5% (2,118 rows)
+  outputs: eval/test-q35lc05-id/outputs.jsonl
+  group: lc
+- id: LC10
+  label: 10% (4,319 rows)
+  outputs: eval/test-q35lc10-id/outputs.jsonl
+  group: lc
+- id: LC25
+  label: 25% (10,797 rows)
+  outputs: eval/test-q35lc25-id/outputs.jsonl
+  group: lc
+- id: LC50
+  label: 50% (21,729 rows)
+  outputs: eval/test-q35lc50-id/outputs.jsonl
+  group: lc
+- id: LC100
+  label: 100% (43,429 rows)
+  outputs: eval/test-q35lc100-id/outputs.jsonl
+  group: lc
+- id: Q35-SFT
+  label: 100% (43,429 rows), trained on gpu48-node (E23's SFT)
+  outputs: eval/test-q35sft-id/outputs.jsonl
+  group: lc
+figures:
+- name: learning_curve
+  title: records used for SFT (Qwen3.5-9B, E7's recipe)
+  x:
+  - LC025
+  - LC05
+  - LC10
+  - LC25
+  - LC50
+  - LC100
+  references:
+  - Q35-SFT

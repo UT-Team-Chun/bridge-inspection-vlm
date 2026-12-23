@@ -1,0 +1,91 @@
+{
+  "prompt_version": "facts-v1-20261009",
+  "n": 2000,
+  "unparsed": 0,
+  "unknown_names": 173,
+  "llm": {
+    "rows": 2000,
+    "type_precision": {
+      "n": 1149,
+      "rate": 0.8955613577023499,
+      "low": 0.8765402076144283,
+      "high": 0.9119463557349529
+    },
+    "type_recall": {
+      "n": 2000,
+      "rate": 0.9365,
+      "low": 0.9249532737560422,
+      "high": 0.9463731439410725
+    },
+    "member_precision": {
+      "n": 845,
+      "rate": 0.9455621301775148,
+      "low": 0.9281504376023133,
+      "high": 0.958941011715434
+    },
+    "member_recall": {
+      "n": 811,
+      "rate": 0.9852034525277436,
+      "low": 0.9743162324573892,
+      "high": 0.9915158216460928
+    },
+    "progression_accuracy": {
+      "n": 0,
+      "rate": NaN,
+      "low": NaN,
+      "high": NaN
+    },
+    "passes": {
+      "type": false,
+      "member": false
+    }
+  },
+  "rule": {
+    "rows": 2000,
+    "type_precision": {
+      "n": 1208,
+      "rate": 0.9279801324503312,
+      "low": 0.9120050894697644,
+      "high": 0.9412418368687112
+    },
+    "type_recall": {
+      "n": 2000,
+      "rate": 0.9535,
+      "low": 0.9433703065398763,
+      "high": 0.9618909315486496
+    },
+    "member_precision": {
+      "n": 853,
+      "rate": 0.936694021101993,
+      "low": 0.9183141418932861,
+      "high": 0.9511582584883227
+    },
+    "member_recall": {
+      "n": 811,
+      "rate": 0.9852034525277436,
+      "low": 0.9743162324573892,
+      "high": 0.9915158216460928
+    },
+    "progression_accuracy": {
+      "n": 0,
+      "rate": NaN,
+      "low": NaN,
+      "high": NaN
+    },
+    "passes": {
+      "type": false,
+      "member": false
+    }
+  },
+  "thresholds": {
+    "precision": 0.95,
+    "recall": 0.9
+  },
+  "model": "claude-opus-5-5",
+  "provider": "anthropic",
+  "requests_sent": 0,
+  "cache_hits": 2000,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "usd_paid_this_run_estimate": 0.0
+}

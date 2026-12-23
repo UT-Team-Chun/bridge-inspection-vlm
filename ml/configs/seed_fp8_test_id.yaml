@@ -1,0 +1,58 @@
+# The second seed in FP8 on gpu48-node (pre-registration change log 2026-10-23, exploratory): E7s2 and
+# E14s2 against seed 1's FP8 runs on the same card (RTX PRO 5000, fp8_per_block, Triton), test-ID.
+# The reference comparison is BF16 on Miyabi (seed_test_id.yaml). Groups as there: each model
+# against its seed-1 run and E14s2 against E7 (H3's comparison; E14s2 starts from E7's weights). k from each run's own
+# FP8 calib by the §4.1 rule (sample_select --alpha 0.15), filled in before this config is run.
+#   cd ml && PYTHONPATH=src:../alg uv run --group report python -m cgm_ml.eval.progress \
+#       --config configs/seed_fp8_test_id.yaml --out ../docs/research/measurements/oes2027_seed/fp8_test_id --no-figures
+title: OES 2027, the second seed in FP8 (test-ID)
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/test_id/rows.jsonl
+groups:
+  e7: test-ID・FP8・E7（SFT）の seed 1 と seed 2
+  e14: test-ID・FP8・E14（RL）の seed 1 と seed 2
+  h3: test-ID・FP8・seed 2 の RL を E7（seed 1）と比べる（H3 の比較）
+baselines:
+  e7: E7
+  e14: E14
+  h3: E7-h3
+systems:
+- id: E7
+  label: E7 SFT, seed 1, FP8
+  outputs: eval/fp8-e7-tid/outputs.jsonl
+  samples: eval/fp8-e7-tid-n8/outputs.jsonl
+  k: 2
+  group: e7
+- id: E7s2
+  label: E7 SFT, seed 2, FP8
+  outputs: eval/fp8-e7s2-tid/outputs.jsonl
+  samples: eval/fp8-e7s2-tid-n8/outputs.jsonl
+  k: 2  # FP8 calib of E7s2, same rule (eval/fp8-e7s2-cal/select_v2/operating_point.json)
+  group: e7
+- id: E14
+  label: E14 RL 600, seed 1, FP8
+  outputs: eval/fp8-e14-tid/outputs.jsonl
+  samples: eval/fp8-e14-tid-n8/outputs.jsonl
+  k: 1
+  group: e14
+- id: E14s2
+  label: E14 RL 600, seed 2, FP8
+  outputs: eval/fp8-e14s2-tid/outputs.jsonl
+  samples: eval/fp8-e14s2-tid-n8/outputs.jsonl
+  k: 1  # E14s2's FP8 calib, same rule (eval/fp8-e14s2-cal/select_v2/operating_point.json)
+  group: e14
+- id: E7-h3
+  label: E7 SFT, seed 1, FP8
+  outputs: eval/fp8-e7-tid/outputs.jsonl
+  samples: eval/fp8-e7-tid-n8/outputs.jsonl
+  k: 2
+  group: h3
+- id: E14s2-h3
+  label: E14 RL 600, seed 2, FP8
+  outputs: eval/fp8-e14s2-tid/outputs.jsonl
+  samples: eval/fp8-e14s2-tid-n8/outputs.jsonl
+  k: 1  # E14s2's FP8 calib, same rule (eval/fp8-e14s2-cal/select_v2/operating_point.json)
+  group: h3

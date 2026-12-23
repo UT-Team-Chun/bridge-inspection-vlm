@@ -1,0 +1,95 @@
+# Every system on val in one report (python -m cgm_ml.eval.progress): every model before training
+# (the open base models and the closed models), after SFT, and the RL, DPO and RFT runs after SFT, in
+# one dot figure (val_all.png) and the tables. The paired differences are all against Qwen3.8-27B SFT
+# (E7, greedy), so every row has the same reference. Val only: the test outputs stay sealed until G4
+# (pre-registration §7). Corrected prompt (p2, 0664741) for the open models; k from calib except
+# E14-300 and E15 (k on val, marked *).
+#   cd ml && PYTHONPATH=src:../alg uv run --group report python -m cgm_ml.eval.progress \
+#       --config configs/val_all.yaml --out ../docs/research/measurements/oes2027_val_all/val
+# Not here: E14's steps 100-200 and the PMR setting (progress_val.yaml), the learning curve
+# (jsce_lc_val.yaml).
+title: "val の全系"
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/val/rows.jsonl
+groups:
+  open: "学習前・オープンなモデル"
+  closed: "学習前・商用モデル（API）"
+  sft: "SFT（どれも E7 と同じデータと手順）"
+  rl: "SFT の後（RL・DPO・RFT）"
+baselines:
+  open: E7
+  closed: E7
+  sft: E7
+  rl: E7
+systems:
+  # before training
+  - {id: E0, label: "参考：部材ごとの多数派（E0）", outputs: eval/e0_prior_val/outputs.jsonl, group: open}
+  - {id: E1, label: "Qwen3.8-27B（E1）", outputs: eval/e1p2_stepfinal_val/outputs.jsonl, group: open}
+  - {id: G4, label: "Gemma 4 31B", outputs: eval/g4_zs_val_p2/outputs.jsonl, group: open}
+  - {id: Q35, label: "Qwen3.5-9B", outputs: eval/q35_9b_zs_val_p2/outputs.jsonl, group: open}
+  - {id: LJ, label: "LLM-jp-4-VL-9B", outputs: eval/ljvl_zs_val/outputs.jsonl, group: open}
+  - {id: GPT56, label: "GPT-5.6-sol（既定）", outputs: eval/gpt-5.6-sol_val/outputs.jsonl, group: closed}
+  - {id: GPT61, label: "GPT-6.1 Sol（既定）", outputs: eval/gpt-6.1-sol_val/outputs.jsonl, group: closed}
+  - {id: GPT61-high, label: "GPT-6.1 Sol（high）", outputs: eval/gpt-6.1-sol-high_val/outputs.jsonl,
+     group: closed}
+  - {id: ASTRA, label: "GPT-6 Astra（high）", outputs: eval/gpt-6-astra-high_val/outputs.jsonl, group: closed}
+  - {id: OPUS, label: "Claude Opus 5.5（high）", outputs: eval/claude-opus-5-5-high_val/outputs.jsonl,
+     group: closed}
+  - {id: FABLE, label: "Claude Fable 5.1（high）", outputs: eval/claude-fable-5-1-high_val/outputs.jsonl,
+     group: closed}
+  - {id: ARGON, label: "Gemini 4 Argon（high）", outputs: eval/gemini-4-argon-high_val/outputs.jsonl,
+     group: closed}
+  # SFT
+  - {id: E6, label: "Qwen3.8-27B SFT pilot（データ 20%、E6）", outputs: eval/e6p2_stepfinal_val/outputs.jsonl,
+     group: sft}
+  - {id: E7, label: "Qwen3.8-27B SFT（E7）", outputs: eval/e7p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e7p2sfinal_val_n8/outputs.jsonl, k: 2, group: sft}
+  - {id: G4-SFT, label: "Gemma 4 31B SFT", outputs: eval/g4sft_step1358_val/outputs.jsonl,
+     samples: eval/e8_g4sfts1358_val_n8/outputs.jsonl, k: 3, group: sft}
+  - {id: Q35-SFT, label: "Qwen3.5-9B SFT", outputs: eval/q35sft_step1358_val/outputs.jsonl,
+     samples: eval/e8_q35sfts1358_val_n8/outputs.jsonl, k: 2, group: sft}
+  - {id: LJ-SFT, label: "LLM-jp-4-VL-9B SFT", outputs: eval/ljvlsft_step1358_val/outputs.jsonl,
+     samples: eval/e8_ljvlsftk0s1358_val_n8/outputs.jsonl, k: 1, group: sft}
+  # after SFT
+  - {id: E14, label: "Qwen3.8-27B SFT+RL 600 step（E14、主）", outputs: eval/e14p2_step600_val/outputs.jsonl,
+     samples: eval/e8_e14p2s600_val_n8/outputs.jsonl, k: 1, group: rl}
+  - {id: E14-300, label: "Qwen3.8-27B SFT+RL 300 step（E14 の途中）", outputs: eval/e14p2_step300_val/outputs.jsonl,
+     samples: eval/e8_e14p2s300_val_n8/outputs.jsonl, group: rl}
+  - {id: E15, label: "Qwen3.8-27B SFT+RL-A 300 step（報酬の比較、E15）", outputs: eval/e15_step300_val/outputs.jsonl,
+     samples: eval/e8_e15s300_val_n8/outputs.jsonl, group: rl}
+  - {id: E11, label: "Qwen3.8-27B SFT+DPO（E11）", outputs: eval/e11p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e11p2sfinal_val_n8/outputs.jsonl, k: 1, group: rl}
+  - {id: E12, label: "Qwen3.8-27B SFT+RFT（E12）", outputs: eval/e12p2_stepfinal_val/outputs.jsonl,
+     samples: eval/e8_e12p2sfinal_val_n8/outputs.jsonl, k: 2, group: rl}
+  - {id: G4-RL, label: "Gemma 4 31B SFT+RL 300 step", outputs: eval/g4rl_step300_val/outputs.jsonl,
+     samples: eval/e8_g4rls300_val_n8/outputs.jsonl, k: 2, group: rl}
+  - {id: Q35-RL, label: "Qwen3.5-9B SFT+RL 300 step", outputs: eval/q35rl_step300_val/outputs.jsonl,
+     samples: eval/e8_q35rls300_val_n8/outputs.jsonl, k: 1, group: rl}
+  - {id: Q35-HF, label: "Qwen3.5-9B SFT+RL 300 step（自前実装、確認用）", outputs: eval/q35hf_step300_val/outputs.jsonl,
+     samples: eval/e8_q35hfs300_val_n8/outputs.jsonl, k: 1, group: rl}
+  - {id: LJ-RL, label: "LLM-jp-4-VL-9B SFT+RL 300 step（自前実装）", outputs: eval/ljvlrl_step300_val/outputs.jsonl,
+     samples: eval/e8_ljvlrls300_val_n8/outputs.jsonl, k: 1, group: rl}
+    # 自前実装: GRPO re-implemented on transformers (cgm_ml.train.grpo_hf) with E23's settings, since
+    # ms-swift and vLLM cannot run LLM-jp; Q35-HF is the same on Qwen3.5-9B (the implementation check)
+figures:
+  - name: val_all
+    title: "学習前・SFT・SFT の後"
+    kind: dots
+    x: [E0, E1, G4, Q35, LJ, GPT56, GPT61, GPT61-high, ASTRA, OPUS, FABLE, ARGON,
+        E6, E7, G4-SFT, Q35-SFT, LJ-SFT, E14, E14-300, E15, E11, E12, G4-RL, Q35-RL, Q35-HF, LJ-RL]
+    references: [E7]
+stages:
+  names: [学習前, SFT, "SFT+RL（300 step）"]
+  effects: [SFT の効果, RL の効果]
+  rows:
+    - {label: "Qwen3.8-27B", systems: [E1, E7, E14-300]}
+    - {label: "Gemma 4 31B", systems: [G4, G4-SFT, G4-RL]}
+    - {label: "Qwen3.5-9B", systems: [Q35, Q35-SFT, Q35-RL]}
+    - {label: "LLM-jp-4-VL-9B", systems: [LJ, LJ-SFT, LJ-RL]}
+  references: [OPUS]
+  note: >-
+    RL はどの土台も同じ設定の GRPO を 300 step（Qwen3.8-27B は 600 step 回した E14 の 300 step の時点。600 step の値は下の表）。
+    LLM-jp-4-VL-9B は ms-swift と vLLM が使えないので、同じ設定を transformers で書き直した GRPO（cgm_ml.train.grpo_hf）で回した。

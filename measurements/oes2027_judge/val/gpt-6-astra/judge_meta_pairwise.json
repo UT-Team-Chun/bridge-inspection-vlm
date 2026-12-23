@@ -1,0 +1,684 @@
+{
+  "protocol": "pairwise",
+  "thresholds": {
+    "pass_rate": 0.9,
+    "max_moved": 0.1,
+    "min_n": 30
+  },
+  "controls": {
+    "paraphrase": [
+      "type",
+      "degree",
+      "member",
+      "progression",
+      "faithfulness",
+      "overall"
+    ],
+    "filler": [
+      "type",
+      "degree",
+      "member",
+      "progression"
+    ]
+  },
+  "kinds": {
+    "add_false_damage": {
+      "items": 1000,
+      "errors": 0,
+      "dimensions": {
+        "faithfulness": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.997,
+            "low": 0.9912169858787878,
+            "high": 0.9989792161267923
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.997,
+            "low": 0.9912169858787878,
+            "high": 0.9989792161267923
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.997,
+            "low": 0.9912169858787878,
+            "high": 0.9989792161267923
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.997,
+            "low": 0.9912169858787878,
+            "high": 0.9989792161267923
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.997,
+            "low": 0.9912169858787878,
+            "high": 0.9989792161267923
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "pass": true
+        }
+      }
+    },
+    "degree_flip": {
+      "items": 262,
+      "errors": 0,
+      "dimensions": {
+        "degree": {
+          "base_wins_base_first": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_wins_base_first": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 262,
+            "rate": 1.0,
+            "low": 0.9855498126685676,
+            "high": 1.0
+          },
+          "pass": true
+        }
+      }
+    },
+    "filler": {
+      "items": 1000,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "degree": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "member": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "progression": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "faithfulness": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "pass": true
+        }
+      }
+    },
+    "member_swap": {
+      "items": 180,
+      "errors": 0,
+      "dimensions": {
+        "member": {
+          "base_wins_base_first": {
+            "n": 180,
+            "rate": 0.9944444444444445,
+            "low": 0.9692069289036124,
+            "high": 0.9990186339436248
+          },
+          "base_wins_base_second": {
+            "n": 180,
+            "rate": 0.9833333333333333,
+            "low": 0.9521517716067466,
+            "high": 0.9943159134236986
+          },
+          "orders_agree": {
+            "n": 180,
+            "rate": 0.9888888888888889,
+            "low": 0.9603989987573877,
+            "high": 0.9969476251814536
+          },
+          "moved": {
+            "n": 180,
+            "rate": 0.9888888888888889,
+            "low": 0.9603989987573877,
+            "high": 0.9969476251814536
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_wins_base_first": {
+            "n": 180,
+            "rate": 0.9944444444444445,
+            "low": 0.9692069289036124,
+            "high": 0.9990186339436248
+          },
+          "base_wins_base_second": {
+            "n": 180,
+            "rate": 0.9833333333333333,
+            "low": 0.9521517716067466,
+            "high": 0.9943159134236986
+          },
+          "orders_agree": {
+            "n": 180,
+            "rate": 0.9888888888888889,
+            "low": 0.9603989987573877,
+            "high": 0.9969476251814536
+          },
+          "moved": {
+            "n": 180,
+            "rate": 0.9888888888888889,
+            "low": 0.9603989987573877,
+            "high": 0.9969476251814536
+          },
+          "pass": true
+        }
+      }
+    },
+    "paraphrase": {
+      "items": 1000,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "degree": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "member": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "progression": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "faithfulness": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        },
+        "overall": {
+          "base_wins_base_first": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "base_wins_base_second": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "orders_agree": {
+            "n": 1000,
+            "rate": 1.0,
+            "low": 0.9961732414543059,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 1000,
+            "rate": 0.0,
+            "low": 2.168404344971009e-19,
+            "high": 0.0038267585456940676
+          },
+          "pass": false
+        }
+      }
+    },
+    "type_other_family": {
+      "items": 340,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_wins_base_first": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_wins_base_first": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 340,
+            "rate": 1.0,
+            "low": 0.98882781938573,
+            "high": 1.0
+          },
+          "pass": true
+        }
+      }
+    },
+    "type_same_family": {
+      "items": 337,
+      "errors": 0,
+      "dimensions": {
+        "type": {
+          "base_wins_base_first": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "pass": true
+        },
+        "overall": {
+          "base_wins_base_first": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "base_wins_base_second": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "orders_agree": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "moved": {
+            "n": 337,
+            "rate": 1.0,
+            "low": 0.9887294846879708,
+            "high": 1.0
+          },
+          "pass": true
+        }
+      }
+    }
+  },
+  "trusted": [
+    "type",
+    "degree",
+    "member",
+    "faithfulness",
+    "overall"
+  ],
+  "untested": [
+    "progression"
+  ],
+  "judge": {
+    "model": "gpt-6-astra",
+    "provider": "openai-api",
+    "prompt_version": "judge-v1-20261009"
+  },
+  "base": "candidates",
+  "cases": 4119,
+  "requests_sent": 3469,
+  "cache_hits": 4769,
+  "input_tokens": 1909294,
+  "output_tokens": 379586,
+  "usd_paid_this_run_estimate": 38.07
+}

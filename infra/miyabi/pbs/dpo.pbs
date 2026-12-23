@@ -1,0 +1,64 @@
+#!/bin/bash
+#PBS -q regular-g
+#PBS -l select=1
+#PBS -l walltime=04:00:00
+#PBS -W group_list=<PROJECT_GROUP>
+#PBS -N cgm-dpo
+#PBS -j oe
+#PBS -o logs/
+# DPO (plan R-3, E11: beta 0.1, rpo_alpha 1) of a merged SFT model on one GH200 under the job
+# contract: a new LoRA (rank 16) on MODEL, with MODEL itself (adapter off) as the reference. DATA is
+# the dpo.jsonl of cgm_ml.train.preference. Example (E11 from E7):
+#   qsub -N cgm-e11 -v MODEL=runs/e7-azure/merged,DATA=runs/e11-pref/dpo.jsonl,EXP=runs/e11-dpo \
+#     repo/infra/miyabi/pbs/dpo.pbs
+# Variables: MODEL (merged SFT weights, required), DATA (required), EXP (required), EPOCHS (1),
+# GLOBAL_BATCH (64 pairs), MICRO_BATCH (2 pairs), SAVE_STEPS (25), EXTRA (more swift flags).
+# Work units = optimizer steps = ceil(pairs x EPOCHS / GLOBAL_BATCH). A run longer than one walltime
+# is a chain of jobs with the same EXP, joined with afterany: each resumes from the newest verified
+# checkpoint, and a job that finds the run completed ends at once.
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+RUN=$PWD/runs/${PBS_JOBID%%.*}_${PBS_JOBNAME}; mkdir -p "$RUN"
+git -C repo rev-parse HEAD > "$RUN/commit.txt"
+export WT=$PWD/repo
+source "$WT/infra/miyabi/env/env_g.sh"
+: "${MODEL:?set MODEL}" "${DATA:?set DATA}" "${EXP:?set EXP}"
+case $MODEL in /*) ;; *) MODEL=$PWD/$MODEL ;; esac
+case $DATA in /*) ;; *) DATA=$PWD/$DATA ;; esac
+case $EXP in /*) ;; *) EXP=$PWD/$EXP ;; esac
+mkdir -p "$EXP"; echo "$EXP" > "$RUN/exp.txt"
+if [ "$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null)" = completed ]; then
+  echo "exit=0 phase=completed (already; nothing to do)" | tee "$RUN/summary.txt"
+  exit 0
+fi
+test -f "$MODEL/MERGED.json" || { echo "no merged model at $MODEL" | tee "$RUN/summary.txt"; exit 2; }
+EPOCHS=${EPOCHS:-1}
+GLOBAL_BATCH=${GLOBAL_BATCH:-64}
+MICRO_BATCH=${MICRO_BATCH:-2}
+ROWS=$(python -m cgm_ml.datasets.rows count "$DATA")
+STEPS=$(( (ROWS * EPOCHS + GLOBAL_BATCH - 1) / GLOBAL_BATCH ))
+GA=$(( GLOBAL_BATCH / MICRO_BATCH ))
+echo "model=$MODEL data=$DATA pairs=$ROWS epochs=$EPOCHS steps=$STEPS micro=$MICRO_BATCH ga=$GA" \
+  | tee "$RUN/plan.txt"
+WALLTIME_S=$(qstat -f "$PBS_JOBID" 2>/dev/null | awk -F' = ' '/Resource_List.walltime/ {split($2,t,":"); print t[1]*3600+t[2]*60+t[3]}')
+export CGM_DEADLINE_EPOCH=$(( $(date +%s) + ${WALLTIME_S:-14400} - 900 ))
+export CGM_OUT_DIR=$EXP/data  # the pairs with absolute image paths
+cgm_provenance "$RUN" "$EXP" MODEL,DATA,EXP,EPOCHS,GLOBAL_BATCH,MICRO_BATCH,EXTRA \
+  --input model="$MODEL" --input data="$DATA" \
+  || { echo "exit=6 phase=refused (no provenance)" | tee "$RUN/summary.txt"; exit 6; }
+nvidia-smi --query-gpu=timestamp,power.draw,memory.used --format=csv,noheader -l 1 > "$RUN/gpu_1hz.csv" &
+SMI=$!
+trap 'kill "$SMI" 2>/dev/null || true' EXIT
+
+status=0
+python -m cgm_ml.train.dpo --recipe lora-bf16 --model "$MODEL" --dataset "$DATA" \
+  --save-steps "${SAVE_STEPS:-25}" \
+  --job-id "$(basename "$EXP")" --kind training_step --work-units "$STEPS" --chunk-units 1 \
+  --status-file "$EXP/status.json" --checkpoint-dir "$EXP/ckpt" --resume-from "$EXP/ckpt" \
+  --resume-policy if-present --workload-id cgm-dpo --require-cuda \
+  --checkpoint-every-s 1800 --est-save-s 120 \
+  --per_device_train_batch_size "$MICRO_BATCH" --gradient_accumulation_steps "$GA" \
+  ${EXTRA:-} > "$RUN/dpo.log" 2>&1 || status=$?
+phase=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("phase"))' "$EXP/status.json" 2>/dev/null || echo unknown)
+echo "exit=$status phase=$phase" | tee "$RUN/summary.txt"
+exit "$status"

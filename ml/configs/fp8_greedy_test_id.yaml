@@ -1,0 +1,48 @@
+# FP8 against BF16 on test-ID, greedy answers only (the samples-based comparison is fp8_test_id.yaml):
+# the untrained model (E1), SFT (E7) and RL (E14), each FP8 run against its BF16 run on GH200
+# (pre-registration change log 2026-10-22, exploratory). The JSCE paper quotes E1 and E7 from here.
+#   cd ml && PYTHONPATH=src:../alg uv run --group report python -m cgm_ml.eval.progress \
+#       --config configs/fp8_greedy_test_id.yaml --out ../docs/research/measurements/oes2027_fp8/test_id_greedy --no-figures
+title: OES 2027, FP8 against BF16, greedy (test-ID)
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/test_id/rows.jsonl
+groups:
+  e1: test-ID・E1（学習前）の BF16 と FP8
+  e7: test-ID・E7（SFT）の BF16 と FP8
+  e14: test-ID・E14（RL）の BF16 と FP8（GH200 と RTX PRO 5000）
+baselines:
+  e1: E1-bf16
+  e7: E7-bf16
+  e14: E14-bf16
+systems:
+- id: E1-bf16
+  label: E1 zero-shot, BF16, GH200
+  outputs: eval/test-e1p2-id/outputs.jsonl
+  group: e1
+- id: E1-fp8-rtx
+  label: E1 zero-shot, FP8, RTX PRO 5000
+  outputs: eval/fp8-e1-tid/outputs.jsonl
+  group: e1
+- id: E7-bf16
+  label: E7 SFT, BF16, GH200
+  outputs: eval/test-e7p2-id/outputs.jsonl
+  group: e7
+- id: E7-fp8-rtx
+  label: E7 SFT, FP8, RTX PRO 5000
+  outputs: eval/fp8-e7-tid/outputs.jsonl
+  group: e7
+- id: E14-bf16
+  label: E14 RL 600, BF16, GH200
+  outputs: eval/test-e14p2-id/outputs.jsonl
+  group: e14
+- id: E14-fp8-gh200
+  label: E14 RL 600, FP8, GH200
+  outputs: eval/test-e14fp8tri-id/outputs.jsonl
+  group: e14
+- id: E14-fp8-rtx
+  label: E14 RL 600, FP8, RTX PRO 5000
+  outputs: eval/fp8-e14-tid/outputs.jsonl
+  group: e14

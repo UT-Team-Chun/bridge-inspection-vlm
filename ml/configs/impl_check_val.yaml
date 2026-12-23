@@ -1,0 +1,32 @@
+# The implementation check on val (python -m cgm_ml.eval.progress; docs/research/
+# 2026-10-15_oes2027_base_models.md「実装の切り分け」): the same GRPO (E14's full reward, 300 steps)
+# on the same merged Qwen3.5-9B SFT, trained by ms-swift (E23) and by our transformers
+# re-implementation (cgm_ml.train.grpo_hf, which trained LLM-jp's RL, E24). The criterion was fixed
+# before the result: if the paired differences' 95% intervals contain 0 (false alarms at the same
+# misses, greedy false alarms, type, QWK), the implementations are not told apart and LLM-jp's smaller
+# effect is the model's; if ours is clearly smaller, the implementation contributes.
+#   cd ml && PYTHONPATH=src:../alg uv run --group report python -m cgm_ml.eval.progress \
+#       --config configs/impl_check_val.yaml --out ../docs/research/measurements/oes2027_impl_check/val
+title: "Qwen3.5-9B GRPO: ms-swift (E23) against our grpo_hf (val)"
+root: ../../data/derived/inspection_vlm/v1
+alpha: 0.15
+n_boot: 2000
+items:
+  PM: export/val/rows.jsonl
+groups:
+  impl: "val・写真＋部材（PM）、Qwen3.5-9B の同じ SFT に同じ GRPO を 300 step（差は ms-swift の E23 との比較）"
+baselines:
+  impl: Q35-RL
+systems:
+  - {id: Q35-SFT, label: "Qwen3.5-9B SFT (the start of both)", outputs: eval/q35sft_step1358_val/outputs.jsonl,
+     samples: eval/e8_q35sfts1358_val_n8/outputs.jsonl, k: 2, group: impl}  # k from calib (2026-10-18)
+  - {id: Q35-RL, label: "GRPO by ms-swift (E23)", outputs: eval/q35rl_step300_val/outputs.jsonl,
+     samples: eval/e8_q35rls300_val_n8/outputs.jsonl, k: 1, group: impl}  # k from calib (2026-10-18)
+  - {id: Q35-HF, label: "GRPO by grpo_hf (ours)", outputs: eval/q35hf_step300_val/outputs.jsonl,
+     samples: eval/e8_q35hfs300_val_n8/outputs.jsonl, k: 1, group: impl}  # k from calib (2026-10-21)
+stages:
+  names: [SFT, "SFT+RL (300 steps)"]
+  effects: [RL effect]
+  rows:
+    - {label: "ms-swift (E23)", systems: [Q35-SFT, Q35-RL]}
+    - {label: "grpo_hf (ours)", systems: [Q35-SFT, Q35-HF]}
