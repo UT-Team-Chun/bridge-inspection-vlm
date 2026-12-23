@@ -91,6 +91,9 @@ def section8(report: dict[str, Any], out: dict[str, str]) -> None:
 def damage(report: dict[str, Any], out: dict[str, str]) -> None:
     d = report["damage"]
     out |= {"dmg@n@damaged": f"{d['n']['damaged']:,}", "dmg@n@undamaged": f"{d['n']['undamaged']:,}"}
+    if "severe" in d["n"]:
+        out |= {"dmg@n@severe": f"{d['n']['severe']:,}",
+                "dmg@n@nonsevere": f"{d['n']['non_severe']:,}"}  # fmt: skip
     for entry, e in d["systems"].items():
         key = f"dmg@{name(entry)}"
         td, tu, m = e["type_accuracy_damaged"], e["type_accuracy_undamaged"], e["damage_miss"]
@@ -106,8 +109,54 @@ def damage(report: dict[str, Any], out: dict[str, str]) -> None:
             f"{key}@miss@pplo": signed(m["difference"]["low"] * 100),
             f"{key}@miss@pphi": signed(m["difference"]["high"] * 100),
         }
+        if "type_accuracy_severe" in e:
+            ts, tn = e["type_accuracy_severe"], e["type_accuracy_non_severe"]
+            ms, mn = e["damage_miss_severe"], e["damage_miss_non_severe"]
+            out |= {
+                f"{key}@typesev@pct": pct(ts["value"]),
+                f"{key}@typesev@pp": signed(ts["difference"]["estimate"] * 100),
+                f"{key}@typenonsev@pct": pct(tn["value"]),
+                f"{key}@misssev@pct": pct(ms["b"]["estimate"]),
+                f"{key}@misssev@count": f"{ms['count_b']:,}",
+                f"{key}@missnonsev@pct": pct(mn["b"]["estimate"]),
+                f"{key}@missnonsev@count": f"{mn['count_b']:,}",
+            }
         for grade, g in e["damage_miss_by_grade"].items():
             out[f"{key}@miss@{grade}@pct"] = pct(g["b"]["estimate"])
+    for sys_id, v in d.get("vs_e7_selection", {}).items():
+        key = f"dmg@vssel@{sys_id}"
+        ms, mn, ts = v["damage_miss_severe"], v["damage_miss_non_severe"], v["type_accuracy_severe"]
+        out |= {
+            f"{key}@extra@all": f"{v['extra_misses_total']:,}",
+            f"{key}@extra@sev": f"{v['extra_misses_severe']:,}",
+            f"{key}@extra@nonsev": f"{v['extra_misses_non_severe']:,}",
+            f"{key}@nonsev@share@pct": pct(v["non_severe_share_of_extra_misses"]),
+            f"{key}@misssev@pp": signed(ms["difference"]["estimate"] * 100),
+            f"{key}@misssev@pplo": signed(ms["difference"]["low"] * 100),
+            f"{key}@misssev@pphi": signed(ms["difference"]["high"] * 100),
+            f"{key}@missnonsev@pp": signed(mn["difference"]["estimate"] * 100),
+            f"{key}@missnonsev@pplo": signed(mn["difference"]["low"] * 100),
+            f"{key}@missnonsev@pphi": signed(mn["difference"]["high"] * 100),
+            f"{key}@typesev@pp": signed(ts["difference"]["estimate"] * 100),
+            f"{key}@typesev@pplo": signed(ts["difference"]["low"] * 100),
+            f"{key}@typesev@pphi": signed(ts["difference"]["high"] * 100),
+        }
+
+
+def offline_pool_macros(report: dict[str, Any], out: dict[str, str]) -> None:
+    p = report.get("offline_pool") or {}
+    if not p:
+        return
+    out |= {
+        "pool@prompts": f"{p['prompts']:,}",
+        "pool@prompts@undmg@pct": pct(p["prompts_undamaged_rate"]),
+        "pool@rft@rows": f"{p['rft_rows']:,}",
+        "pool@rft@undmg@pct": pct(p["rft_undamaged_rate"]),
+        "pool@rft@exact_t@pct": pct(p["rft_exact_type_rate"]),
+        "pool@rft@exact_td@pct": pct(p["rft_exact_type_degree_rate"]),
+        "pool@dpo@pairs": f"{p['dpo_pairs']:,}",
+        "pool@dpo@undmg@pct": pct(p["dpo_chosen_undamaged_rate"]),
+    }
 
 
 def two_sided(report: dict[str, Any], out: dict[str, str]) -> None:
@@ -190,6 +239,7 @@ def main() -> None:
     out: dict[str, str] = {}
     section8(report, out)
     damage(report, out)
+    offline_pool_macros(report, out)
     two_sided(report, out)
     splits(report, out)
     out |= {f"clusters@{k}": str(v) for k, v in report["clusters"].items()}

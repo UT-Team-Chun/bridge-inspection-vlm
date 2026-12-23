@@ -39,7 +39,7 @@ import yaml
 
 from alg.core.inspection_record.schema import Setting, parse_completion
 from alg.core.inspection_record.scoring import gold_from_json
-from alg.core.inspection_record.taxonomy import NO_DAMAGE
+from alg.core.inspection_record.taxonomy import NO_DAMAGE, is_severe
 from cgm_ml.eval.compare import compare
 from cgm_ml.eval.hypotheses import LEVEL, NI_LOWER, NI_UPPER, SUR_MARGIN, temporal_main
 from cgm_ml.eval.sample_select import (
@@ -117,6 +117,11 @@ def names_damage(text: str, setting: Setting) -> bool:
 
 def recorded_damaged(item: Mapping[str, Any]) -> bool:
     return gold_from_json(item["gold"]).damage_type != NO_DAMAGE
+
+
+def recorded_severe(item: Mapping[str, Any]) -> bool:
+    g = gold_from_json(item["gold"])
+    return is_severe(g.damage_type, g.degree)
 
 
 def two_sided(greedy: str, samples: Sequence[str], setting: Setting, k: int, m: int | None) -> str:
@@ -231,7 +236,8 @@ def rate_pair(
                 "high": float(np.quantile(d, 0.975))}  # fmt: skip
 
     pa, pb = float(a.sum() / n.sum()), float(b.sum() / n.sum())
-    return {"n": int(n.sum()), "a": interval(pa, ra), "b": interval(pb, rb),
+    return {"n": int(n.sum()), "count_a": int(a.sum()), "count_b": int(b.sum()),
+            "a": interval(pa, ra), "b": interval(pb, rb),
             "difference": interval(pb - pa, rb - ra)}  # fmt: skip
 
 
@@ -312,20 +318,23 @@ def section8(answers: Answers, decisions: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def damage(answers: Answers) -> dict[str, Any]:
-    """Type accuracy on damaged and undamaged photographs and the damage miss rate (see the
-    module), against E7's greedy answers."""
+    """Type accuracy and damage-miss decomposition across all damaged, severe, non-severe, and
+    undamaged photographs (against E7 greedy, plus selection comparisons against E7 selection)."""
     items = answers.rows["id"]
     n_boot = answers.config.n_boot
-    split = {"damaged": [i for i in items if recorded_damaged(i)],
-             "undamaged": [i for i in items if not recorded_damaged(i)]}  # fmt: skip
+    damaged = [i for i in items if recorded_damaged(i)]
+    severe = [i for i in damaged if recorded_severe(i)]
+    non_severe = [i for i in damaged if not recorded_severe(i)]
+    split = {"damaged": damaged, "undamaged": [i for i in items if not recorded_damaged(i)],
+             "severe": severe, "non_severe": non_severe}  # fmt: skip
     base = answers.greedy("E7", "id")
-    damaged = split["damaged"]
     grades = sorted({gold_from_json(i["gold"]).degree for i in damaged})
 
     def misses(outputs: Mapping[str, str], rows: Sequence[Mapping[str, Any]]) -> list[bool]:
         return [says_no_damage(outputs.get(str(i["id"]), ""), Setting(i["setting"])) for i in rows]
 
-    out: dict[str, Any] = {"n": {k: len(v) for k, v in split.items()}, "systems": {}}
+    out: dict[str, Any] = {"n": {k: len(v) for k, v in split.items()}, "systems": {},
+                           "vs_e7_selection": {}}  # fmt: skip
     for system in DAMAGE_SYSTEMS:
         modes = ("greedy", "selection") if system in answers.config.k else ("greedy",)
         for mode in modes:
@@ -337,13 +346,88 @@ def damage(answers: Answers) -> dict[str, Any]:
                                                   "difference": dict(r["difference"])}  # fmt: skip
             entry["damage_miss"] = rate_pair(damaged, misses(base, damaged),
                                              misses(outputs, damaged), n_boot)  # fmt: skip
+            entry["damage_miss_severe"] = rate_pair(severe, misses(base, severe),
+                                                    misses(outputs, severe), n_boot)  # fmt: skip
+            entry["damage_miss_non_severe"] = rate_pair(non_severe, misses(base, non_severe),
+                                                        misses(outputs, non_severe), n_boot)  # fmt: skip
             entry["damage_miss_by_grade"] = {}
             for g in grades:
                 rows = [i for i in damaged if gold_from_json(i["gold"]).degree == g]
                 entry["damage_miss_by_grade"][g] = rate_pair(rows, misses(base, rows),
                                                              misses(outputs, rows), n_boot)  # fmt: skip
             out["systems"][f"{system} {mode}"] = entry
+
+    if "E7" in answers.config.k:
+        e7_sel = answers.answers("E7", "selection", "id", items)
+        for system in DAMAGE_SYSTEMS:
+            if system == "E7" or system not in answers.config.k:
+                continue
+            outputs = answers.answers(system, "selection", "id", items)
+            dm_all = rate_pair(damaged, misses(e7_sel, damaged), misses(outputs, damaged), n_boot)
+            dm_sev = rate_pair(severe, misses(e7_sel, severe), misses(outputs, severe), n_boot)
+            dm_non = rate_pair(non_severe, misses(e7_sel, non_severe),
+                               misses(outputs, non_severe), n_boot)  # fmt: skip
+            delta_all = dm_all["count_b"] - dm_all["count_a"]
+            delta_non = dm_non["count_b"] - dm_non["count_a"]
+            share_non = float(delta_non / delta_all) if delta_all > 0 else float("nan")
+            ta_sev = compare(severe, e7_sel, outputs, n_boot=n_boot)["type_accuracy"]
+            ta_non = compare(non_severe, e7_sel, outputs, n_boot=n_boot)["type_accuracy"]
+            out["vs_e7_selection"][system] = {
+                "damage_miss": dm_all,
+                "damage_miss_severe": dm_sev,
+                "damage_miss_non_severe": dm_non,
+                "extra_misses_total": delta_all,
+                "extra_misses_severe": dm_sev["count_b"] - dm_sev["count_a"],
+                "extra_misses_non_severe": delta_non,
+                "non_severe_share_of_extra_misses": share_non,
+                "type_accuracy_severe": {"e7_selection": ta_sev["a"], "value": ta_sev["b"],
+                                         "difference": dict(ta_sev["difference"])},
+                "type_accuracy_non_severe": {"e7_selection": ta_non["a"], "value": ta_non["b"],
+                                             "difference": dict(ta_non["difference"])},
+            }
     return out
+
+
+def offline_pool(answers: Answers) -> dict[str, Any]:
+    """Aggregate class balance and label agreement of the offline post-training pool (E11/E12)."""
+    e11_dir = answers.config.root / "e11"
+    rows_path = e11_dir / "rows_e11.jsonl"
+    rft_path = e11_dir / "pref" / "rft.jsonl"
+    dpo_path = e11_dir / "pref" / "dpo.jsonl"
+    if not (rows_path.is_file() and rft_path.is_file() and dpo_path.is_file()):
+        return {}
+    prompts = read_rows(rows_path)
+    prompts_undmg = sum(not recorded_damaged(r) for r in prompts)
+    rft_rows = read_rows(rft_path)
+    rft_undmg, rft_exact_t, rft_exact_td = 0, 0, 0
+    for r in rft_rows:
+        g = gold_from_json(r["gold"])
+        ans = json.loads(r["messages"][-1]["content"])
+        if ans.get("damage_type") == NO_DAMAGE:
+            rft_undmg += 1
+        if ans.get("damage_type") == g.damage_type:
+            rft_exact_t += 1
+            if ans.get("degree") == g.degree:
+                rft_exact_td += 1
+    dpo_rows = read_rows(dpo_path)
+    dpo_undmg = sum(
+        json.loads(r["messages"][-1]["content"]).get("damage_type") == NO_DAMAGE for r in dpo_rows
+    )
+    return {
+        "prompts": len(prompts),
+        "prompts_undamaged": prompts_undmg,
+        "prompts_undamaged_rate": prompts_undmg / len(prompts),
+        "rft_rows": len(rft_rows),
+        "rft_undamaged": rft_undmg,
+        "rft_undamaged_rate": rft_undmg / len(rft_rows),
+        "rft_exact_type": rft_exact_t,
+        "rft_exact_type_rate": rft_exact_t / len(rft_rows),
+        "rft_exact_type_degree": rft_exact_td,
+        "rft_exact_type_degree_rate": rft_exact_td / len(rft_rows),
+        "dpo_pairs": len(dpo_rows),
+        "dpo_chosen_undamaged": dpo_undmg,
+        "dpo_chosen_undamaged_rate": dpo_undmg / len(dpo_rows),
+    }
 
 
 def two_sided_part(answers: Answers) -> dict[str, Any]:
@@ -422,7 +506,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--decisions", type=Path, required=True, help="H1-H8's decisions.json")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--parts", nargs="*",
-                        default=["section8", "damage", "two_sided", "splits", "clusters"])  # fmt: skip
+                        default=["section8", "damage", "two_sided", "splits", "clusters",
+                                 "offline_pool"])  # fmt: skip
     args = parser.parse_args(argv)
     if args.out.exists():
         msg = f"refused: {args.out} exists; these analyses run once"
@@ -431,7 +516,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     decisions = json.loads(args.decisions.read_text(encoding="utf-8"))
     run = {"section8": lambda: section8(answers, decisions), "damage": lambda: damage(answers),
            "two_sided": lambda: two_sided_part(answers), "splits": lambda: splits(answers),
-           "clusters": lambda: clusters(answers)}  # fmt: skip
+           "clusters": lambda: clusters(answers), "offline_pool": lambda: offline_pool(answers)}  # fmt: skip
     report: dict[str, Any] = {"n_boot": answers.config.n_boot,
                               "target_sur": answers.config.target_sur,
                               "k": answers.config.k}  # fmt: skip

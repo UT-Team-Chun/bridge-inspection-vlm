@@ -223,6 +223,7 @@ def hypothesis_macros(decisions: dict[str, Any]) -> dict[str, str]:
         keys |= _estimate(f"H3@{baseline}", entry["difference"])
         keys[f"H3@{baseline}@a@pct"] = _num(100 * entry["a"], 1)
         keys[f"H3@{baseline}@b@pct"] = _num(100 * entry["b"], 1)
+        keys[f"H3@{baseline}@relcut@pct"] = _num(100 * (1 - entry["b"] / entry["a"]), 0)
     h4 = decisions["H4"]
     keys |= _estimate("H4@greedy_sur", h4["greedy_sur"]["difference"])
     keys["H4@greedy_sur@a@pct"] = _num(100 * h4["greedy_sur"]["a"], 1)

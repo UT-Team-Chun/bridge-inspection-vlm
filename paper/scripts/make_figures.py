@@ -76,12 +76,53 @@ def _plot(ax, sur, fa, color, marker, dash, width, label) -> None:  # noqa: ANN0
             markeredgewidth=0.6, linestyle="none", zorder=3)  # fmt: skip
 
 
-def _matched(ax, alpha: float, note: bool) -> None:  # noqa: FBT001
+def _matched(ax, alpha: float, label: str | None, *, left: bool = False) -> None:
     ax.axvline(100 * alpha, color="0.55", linestyle=(0, (3, 2)), linewidth=0.7, zorder=0)
-    if note:
-        ax.annotate("matched miss rate", xy=(100 * alpha, 1.0),
-                    xycoords=("data", "axes fraction"), xytext=(3, -1),
-                    textcoords="offset points", va="top", fontsize=7, color="0.4")  # fmt: skip
+    if label:
+        ax.annotate(label, xy=(100 * alpha, 1.0),
+                    xycoords=("data", "axes fraction"),
+                    xytext=(-3 if left else 3, -2),
+                    textcoords="offset points",
+                    ha="right" if left else "left",
+                    va="top", fontsize=6.8, color="0.38")  # fmt: skip
+
+
+def _annotate_gain(ax, by_id: dict, alpha: float) -> None:  # noqa: ANN001
+    sft = by_id.get("E7", {}).get("selection", {}).get("fa_at_alpha", {})
+    rl = by_id.get("E14-600", {}).get("selection", {}).get("fa_at_alpha", {})
+    if not (isinstance(sft, dict) and isinstance(rl, dict)):
+        return
+    y_sft = 100 * sft["estimate"]
+    y_rl = 100 * rl["estimate"]
+    x = 100 * alpha
+    rel = round(100 * (1.0 - y_rl / y_sft))
+    color = STYLE["E14-600"][0]
+    ax.annotate(
+        "",
+        xy=(x, y_rl),
+        xytext=(x, y_sft),
+        arrowprops={
+            "arrowstyle": "-|>,head_length=0.32,head_width=0.18",
+            "color": color,
+            "lw": 1.05,
+            "shrinkA": 1.0,
+            "shrinkB": 1.0,
+        },
+        zorder=5,
+    )
+    ax.plot([x - 0.22, x + 0.22], [y_sft, y_sft], color=color, linewidth=0.9, zorder=5)
+    ax.annotate(
+        f"\u2212{rel}% FA\n({y_sft:.1f}\u2192{y_rl:.1f}%)",
+        xy=(x, y_sft),
+        xytext=(2.8, 2.5),
+        textcoords="offset points",
+        ha="left",
+        va="bottom",
+        fontsize=6.6,
+        color=color,
+        linespacing=1.08,
+        zorder=5,
+    )
 
 
 def main() -> None:
@@ -110,7 +151,8 @@ def main() -> None:
         fig, axes = plt.subplots(1, 2, sharey=True, figsize=(TEXT_WIDTH_IN, args.height),
                                  layout="constrained")  # fmt: skip
     ax = axes[0]
-    _matched(ax, alpha, note=args.base_models is None)
+    two_panel = args.base_models is not None
+    _matched(ax, alpha, label=f"{100 * alpha:g}% target" if two_panel else "matched miss rate", left=two_panel)
     lows = []
     highs = []
     for sid in args.systems:
@@ -125,11 +167,11 @@ def main() -> None:
                   borderaxespad=0.0, labelspacing=0.45)  # fmt: skip
     else:
         ax.set_title("(a) Qwen3.8-27B", fontsize=8, loc="left")
-        ax.legend(loc="upper right", frameon=False, handlelength=2.5, borderaxespad=0.1,
+        ax.legend(loc="upper right", frameon=False, handlelength=1.95, borderaxespad=0.1,
                   labelspacing=0.22, fontsize=7.2, ncol=1)  # fmt: skip
         base = {s["id"]: s for s in json.loads(args.base_models.read_text("utf-8"))["systems"]}
         bx = axes[1]
-        _matched(bx, alpha, note=False)
+        _matched(bx, alpha, label=f"{100 * alpha:g}% target", left=True)
         for label, sft, rl, color, marker in BASE_MODELS:
             for sid, dash, width in ((sft, (0, (4, 1.5)), 0.9), (rl, "-", 1.2)):
                 sur, fa = _curve(base[sid])
@@ -147,6 +189,8 @@ def main() -> None:
     ax.yaxis.set_major_locator(MultipleLocator(5))
     top = max(20.2, max(highs) + 2.4) if args.base_models is not None else None
     ax.set_ylim(min(4.0, min(lows) - 1.0), top)
+    if "E7" in by_id and "E14-600" in by_id:
+        _annotate_gain(ax, by_id, alpha)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out = args.out_dir / "fig_curves.pdf"
     fig.savefig(out, metadata={"CreationDate": None})  # no timestamp: same data, same bytes

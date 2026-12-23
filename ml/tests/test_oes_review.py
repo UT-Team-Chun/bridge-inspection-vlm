@@ -133,3 +133,42 @@ def test_section8_names_the_offline_system_meeting_all_four(monkeypatch) -> None
     assert out["E12"]["all_four"] is True
     assert out["main_system"] == "E12"
     assert out["E12"]["sur"]["p_holm_primary"] == pytest.approx(0.0)
+
+
+def test_damage_splits_extra_no_damage_calls_into_severe_and_non_severe() -> None:
+    items = [
+        _item("s1", GoldRecord("腐食", "d"), cluster="c1"),
+        _item("s2", GoldRecord("腐食", "e"), cluster="c2"),
+        _item("n1", GoldRecord("腐食", "b"), cluster="c1"),
+        _item("n2", GoldRecord("腐食", "c"), cluster="c2"),
+        _item("u1", GoldRecord(NO_DAMAGE, "a"), cluster="c3"),
+    ]
+    e7_g = {"s1": SEVERE, "s2": MILD, "n1": MILD, "n2": MILD, "u1": MILD}
+    e7_s = {"s1": SEVERE, "s2": SEVERE_E, "n1": MILD, "n2": MILD, "u1": MILD}
+    e14_s = {"s1": SEVERE, "s2": SEVERE_E, "n1": NONE, "n2": NONE, "u1": NONE}
+
+    class FakeAnswers:
+        config = type("C", (), {"n_boot": 50, "k": {"E7": 2, "E14": 1}})()
+        rows = {"id": items}
+
+        def greedy(self, system: str, split: str) -> dict[str, str]:
+            return e7_g
+
+        def answers(self, system: str, mode: str, split: str, rows_arg: Any) -> dict[str, str]:
+            if mode == "greedy":
+                return e7_g
+            return e7_s if system == "E7" else e14_s
+
+    old_systems = oes_review.DAMAGE_SYSTEMS
+    try:
+        oes_review.DAMAGE_SYSTEMS = ("E7", "E14")
+        out = oes_review.damage(FakeAnswers())
+    finally:
+        oes_review.DAMAGE_SYSTEMS = old_systems
+
+    assert out["n"] == {"damaged": 4, "undamaged": 1, "severe": 2, "non_severe": 2}
+    vs = out["vs_e7_selection"]["E14"]
+    assert vs["extra_misses_total"] == 2
+    assert vs["extra_misses_severe"] == 0
+    assert vs["extra_misses_non_severe"] == 2
+    assert vs["non_severe_share_of_extra_misses"] == pytest.approx(1.0)
